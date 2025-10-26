@@ -16,20 +16,28 @@ export enum ErrorCode {
 	CUSTOM_ALIAS_TAKEN = 3004,
 
 	// Resource errors (4000-4999)
+	RESOURCE_NOT_FOUND = 4000,
 	LINK_NOT_FOUND = 4001,
 	USER_NOT_FOUND = 4002,
 	COLLECTION_NOT_FOUND = 4003,
+	RESOURCE_ALREADY_EXISTS = 4004,
 
 	// Business logic errors (5000-5999)
 	LINK_EXPIRED = 5001,
 	LINK_DISABLED = 5002,
 	OWNERSHIP_REQUIRED = 5003,
 	TIER_LIMIT_EXCEEDED = 5004,
+	FEATURE_NOT_AVAILABLE = 5005,
 
 	// System errors (9000-9999)
+	INTERNAL_ERROR = 9000,
 	INTERNAL_SERVER_ERROR = 9001,
 	DATABASE_ERROR = 9002,
 	CACHE_ERROR = 9003,
+	SERVICE_UNAVAILABLE = 9004,
+
+	// Auth errors (additional)
+	INSUFFICIENT_PERMISSIONS = 1006,
 }
 
 export const ERROR_MESSAGES: Record<ErrorCode, string> = {
@@ -51,18 +59,26 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
 	[ErrorCode.CUSTOM_ALIAS_TAKEN]: "Custom alias already taken",
 
 	// Resources
+	[ErrorCode.RESOURCE_NOT_FOUND]: "Resource not found",
 	[ErrorCode.LINK_NOT_FOUND]: "Link not found",
 	[ErrorCode.USER_NOT_FOUND]: "User not found",
 	[ErrorCode.COLLECTION_NOT_FOUND]: "Collection not found",
+	[ErrorCode.RESOURCE_ALREADY_EXISTS]: "Resource already exists",
 
 	// Business logic
 	[ErrorCode.LINK_EXPIRED]: "Link has expired",
 	[ErrorCode.LINK_DISABLED]: "Link has been disabled",
 	[ErrorCode.OWNERSHIP_REQUIRED]: "You do not own this resource",
 	[ErrorCode.TIER_LIMIT_EXCEEDED]: "Tier limit exceeded, please upgrade",
+	[ErrorCode.FEATURE_NOT_AVAILABLE]: "Feature not available on your plan",
 
 	// System
+	[ErrorCode.INTERNAL_ERROR]: "Internal error occurred",
 	[ErrorCode.INTERNAL_SERVER_ERROR]: "Internal server error",
 	[ErrorCode.DATABASE_ERROR]: "Database error occurred",
 	[ErrorCode.CACHE_ERROR]: "Cache error occurred",
+	[ErrorCode.SERVICE_UNAVAILABLE]: "Service temporarily unavailable",
+
+	// Auth (additional)
+	[ErrorCode.INSUFFICIENT_PERMISSIONS]: "Insufficient permissions",
 };

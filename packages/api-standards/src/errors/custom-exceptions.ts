@@ -1,21 +1,77 @@
 import { HttpException, HttpStatus } from "@nestjs/common";
 import { ERROR_MESSAGES, ErrorCode } from "./error-codes";
 
+/**
+ * Base Application Exception
+ *
+ * All custom exceptions should extend this class.
+ *
+ * **Migration Support**:
+ * - Supports both numeric ErrorCode enum (legacy) and string error codes (new)
+ * - Use string codes for new code: `new AppException('auth.invalid_credentials', 'Invalid password')`
+ * - Old numeric codes still work: `new AppException(ErrorCode.INVALID_CREDENTIALS, 'Invalid password')`
+ * - Once migration is complete, numeric support can be removed
+ */
 export class AppException extends HttpException {
+	private readonly errorCode: ErrorCode | string;
+	private readonly context?: Record<string, any>;
+
 	constructor(
-		public readonly errorCode: ErrorCode,
+		errorCode: ErrorCode | string,
 		message?: string,
-		public readonly details?: any,
+		contextOrDetails?: any,
 		statusCode?: HttpStatus,
 	) {
+		// Determine message
+		const finalMessage =
+			message ||
+			(typeof errorCode === "number" ? ERROR_MESSAGES[errorCode] : undefined) ||
+			"An error occurred";
+
 		super(
 			{
 				errorCode,
-				message: message || ERROR_MESSAGES[errorCode],
-				details,
+				message: finalMessage,
+				details: contextOrDetails, // For backwards compatibility
 			},
-			statusCode || AppException.getStatusCodeForErrorCode(errorCode),
+			statusCode ||
+				(typeof errorCode === "number"
+					? AppException.getStatusCodeForErrorCode(errorCode)
+					: HttpStatus.BAD_REQUEST), // Default for string codes
 		);
+
+		this.errorCode = errorCode;
+		this.context = contextOrDetails;
+	}
+
+	/**
+	 * Get the error code
+	 *
+	 * Returns either:
+	 * - Numeric ErrorCode enum (legacy)
+	 * - String error code (new, namespaced format like 'auth.invalid_credentials')
+	 */
+	getErrorCode(): ErrorCode | string {
+		return this.errorCode;
+	}
+
+	/**
+	 * Get additional context
+	 *
+	 * Context is additional data to include in the error response.
+	 * Examples: { field: 'email', attempted_value: 'invalid@' }
+	 */
+	getContext(): Record<string, any> | undefined {
+		return this.context;
+	}
+
+	/**
+	 * Get additional details (legacy alias for getContext)
+	 *
+	 * @deprecated Use getContext() instead
+	 */
+	getDetails(): any {
+		return this.context;
 	}
 
 	private static getStatusCodeForErrorCode(errorCode: ErrorCode): HttpStatus {
@@ -73,7 +129,10 @@ export class ValidationException extends AppException {
 	}
 }
 
-export class ResourceNotFoundException extends AppException {
+/**
+ * @deprecated Use ResourceNotFoundException from ./exceptions.ts instead
+ */
+export class LegacyResourceNotFoundException extends AppException {
 	constructor(errorCode: ErrorCode, message?: string) {
 		super(errorCode, message, undefined, HttpStatus.NOT_FOUND);
 	}

@@ -1,9 +1,10 @@
+import { Injectable } from "@nestjs/common";
 import {
-	HttpException,
-	HttpStatus,
-	Injectable,
-	NotFoundException,
-} from "@nestjs/common";
+	LinkDisabledException,
+	LinkExpiredException,
+	LinkNotFoundException,
+} from "@xidoke/api-standards";
+// Value imports for NestJS Dependency Injection (NOT type imports!)
 import { LocalCacheService } from "../../infrastructure/cache/local-cache.service";
 import { PrismaService } from "../../infrastructure/database/prisma.service";
 import { MetricsService } from "../../infrastructure/monitoring/metrics.service";
@@ -60,22 +61,40 @@ export class RedirectService {
 			});
 
 			if (!link) {
-				throw new NotFoundException("Link not found");
+				throw new LinkNotFoundException(
+					"This short link does not exist or has been deleted",
+					{
+						shortCode,
+					},
+				);
 			}
 
 			// Check if link is expired
 			if (link.expiresAt && new Date() > link.expiresAt) {
-				throw new HttpException("This link has expired", HttpStatus.GONE);
+				throw new LinkExpiredException("This short link has expired", {
+					shortCode,
+					expiresAt: link.expiresAt.toISOString(),
+				});
 			}
 
 			// Check if link is disabled
 			if (link.status === "DISABLED") {
-				throw new HttpException("This link has been disabled", HttpStatus.GONE);
+				throw new LinkDisabledException(
+					"This short link has been disabled by its owner",
+					{
+						shortCode,
+					},
+				);
 			}
 
 			// Check if link is deleted
 			if (link.status === "DELETED") {
-				throw new NotFoundException("Link not found");
+				throw new LinkNotFoundException(
+					"This short link does not exist or has been deleted",
+					{
+						shortCode,
+					},
+				);
 			}
 
 			// Cache the result

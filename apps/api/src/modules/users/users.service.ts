@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
+import { UserNotFoundException } from "@xidoke/api-standards";
 import { PrismaService } from "../../infrastructure/database/prisma.service";
 
 /**
@@ -25,7 +26,9 @@ export class UsersService {
 		});
 
 		if (!user) {
-			throw new NotFoundException("User not found");
+			throw new UserNotFoundException("User not found", {
+				userId: id.toString(),
+			});
 		}
 
 		return {

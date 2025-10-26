@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { Logger, ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import {
-	HttpExceptionFilter,
+	ProblemDetailsFilter,
 	RequestIdMiddleware,
 	TransformInterceptor,
 } from "@xidoke/api-standards";
@@ -42,8 +42,8 @@ async function bootstrap() {
 		}),
 	);
 
-	// Global exception filter (from @xidoke/api-standards)
-	app.useGlobalFilters(new HttpExceptionFilter());
+	// Global exception filter - RFC 9457 Problem Details (from @xidoke/api-standards)
+	app.useGlobalFilters(new ProblemDetailsFilter());
 
 	// Global interceptors
 	app.useGlobalInterceptors(

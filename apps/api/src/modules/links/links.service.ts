@@ -1,13 +1,16 @@
+import { Injectable } from "@nestjs/common";
 import {
-	ConflictException,
-	ForbiddenException,
-	Injectable,
-	NotFoundException,
-} from "@nestjs/common";
+	CustomAliasTakenException,
+	InvalidUrlException,
+	LinkNotFoundException,
+	OwnershipRequiredException,
+} from "@xidoke/api-standards";
 import { isValidUrl } from "@xidoke/types";
+// Value imports for NestJS Dependency Injection (NOT type imports!)
 import { LocalCacheService } from "../../infrastructure/cache/local-cache.service";
 import { Base62Service } from "../../infrastructure/id-generator/base62.service";
 import { SnowflakeService } from "../../infrastructure/id-generator/snowflake.service";
+// Type-only imports for DTOs and interfaces
 import type { CreateLinkDto } from "./dto/create-link.dto";
 import type { UpdateLinkDto } from "./dto/update-link.dto";
 import type {
@@ -35,7 +38,7 @@ export class LinksService {
 	async create(dto: CreateLinkDto, userId: bigint): Promise<LinkResponse> {
 		// Validate URL
 		if (!isValidUrl(dto.longUrl)) {
-			throw new ConflictException("Invalid URL format");
+			throw new InvalidUrlException("Invalid URL format", { url: dto.longUrl });
 		}
 
 		// Generate ID and short code
@@ -46,7 +49,12 @@ export class LinksService {
 		if (dto.customAlias) {
 			const existing = await this.repository.findByShortCode(dto.customAlias);
 			if (existing) {
-				throw new ConflictException("Short code already taken");
+				throw new CustomAliasTakenException(
+					"This custom alias is already in use",
+					{
+						alias: dto.customAlias,
+					},
+				);
 			}
 		}
 
@@ -97,12 +105,17 @@ export class LinksService {
 		const link = await this.repository.findById(id);
 
 		if (!link) {
-			throw new NotFoundException("Link not found");
+			throw new LinkNotFoundException("Link not found", {
+				linkId: id.toString(),
+			});
 		}
 
 		// Check ownership
 		if (link.userId !== userId) {
-			throw new ForbiddenException("You do not own this link");
+			throw new OwnershipRequiredException("You do not own this link", {
+				linkId: id.toString(),
+				userId: userId.toString(),
+			});
 		}
 
 		return this.formatResponse(link);
@@ -119,12 +132,17 @@ export class LinksService {
 		const link = await this.repository.findById(id);
 
 		if (!link) {
-			throw new NotFoundException("Link not found");
+			throw new LinkNotFoundException("Link not found", {
+				linkId: id.toString(),
+			});
 		}
 
 		// Check ownership
 		if (link.userId !== userId) {
-			throw new ForbiddenException("You do not own this link");
+			throw new OwnershipRequiredException("You do not own this link", {
+				linkId: id.toString(),
+				userId: userId.toString(),
+			});
 		}
 
 		// Update link
@@ -148,12 +166,17 @@ export class LinksService {
 		const link = await this.repository.findById(id);
 
 		if (!link) {
-			throw new NotFoundException("Link not found");
+			throw new LinkNotFoundException("Link not found", {
+				linkId: id.toString(),
+			});
 		}
 
 		// Check ownership
 		if (link.userId !== userId) {
-			throw new ForbiddenException("You do not own this link");
+			throw new OwnershipRequiredException("You do not own this link", {
+				linkId: id.toString(),
+				userId: userId.toString(),
+			});
 		}
 
 		// Soft delete
@@ -172,12 +195,17 @@ export class LinksService {
 		const link = await this.repository.findById(id);
 
 		if (!link) {
-			throw new NotFoundException("Link not found");
+			throw new LinkNotFoundException("Link not found", {
+				linkId: id.toString(),
+			});
 		}
 
 		// Check ownership
 		if (link.userId !== userId) {
-			throw new ForbiddenException("You do not own this link");
+			throw new OwnershipRequiredException("You do not own this link", {
+				linkId: id.toString(),
+				userId: userId.toString(),
+			});
 		}
 
 		// TODO: Implement analytics integration

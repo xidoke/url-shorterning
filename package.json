@@ -5,9 +5,12 @@
 	"scripts": {
 		"build": "turbo run build",
 		"dev": "turbo run dev",
-		"biome:lint": "biome lint --write",
-		"biome:format": "biome format --write",
-		"biome:check": "biome check --write",
+		"biome:lint": "biome lint",
+		"biome:lint:fix": "biome lint --write",
+		"biome:format": "biome format",
+		"biome:format:fix": "biome format --write",
+		"biome:check": "biome check",
+		"biome:check:fix": "biome check --write",
 		"check-types": "turbo run check-types",
 		"setup:env": "node scripts/setup-env.js",
 		"postinstall": "pnpm setup:env"

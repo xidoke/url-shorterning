@@ -1,14 +1,12 @@
 // Module
-export * from "./rate-limit.module";
 
 // Decorators
 export * from "./decorators/rate-limit.decorator";
-
 // Guards
 export * from "./guards/rate-limit.guard";
-
 // Interfaces
 export * from "./interfaces/rate-limiter.interface";
+export * from "./rate-limit.module";
 
 // Storage
 export * from "./storage/memory.storage";

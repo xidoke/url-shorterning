@@ -28,9 +28,13 @@ export class HttpExceptionFilter implements ExceptionFilter {
 		if (exception instanceof AppException) {
 			// Custom application exception
 			status = exception.getStatus();
-			errorCode = exception.errorCode;
+			const exceptionErrorCode = exception.getErrorCode();
+			errorCode =
+				typeof exceptionErrorCode === "number"
+					? exceptionErrorCode
+					: ErrorCode.INTERNAL_SERVER_ERROR;
 			message = exception.message;
-			details = exception.details;
+			details = exception.getDetails();
 		} else if (exception instanceof HttpException) {
 			// NestJS HTTP exception
 			status = exception.getStatus();

@@ -319,9 +319,7 @@ export const ERROR_REGISTRY: Record<string, ErrorDefinition> = {
  * @param code - Namespaced error code
  * @returns Error definition or undefined if not found
  */
-export function getErrorDefinition(
-	code: string,
-): ErrorDefinition | undefined {
+export function getErrorDefinition(code: string): ErrorDefinition | undefined {
 	return ERROR_REGISTRY[code];
 }
 
@@ -332,7 +330,9 @@ export function getErrorDefinition(
  * @returns Array of error codes in the domain
  */
 export function getErrorCodesByDomain(domain: string): string[] {
-	return Object.keys(ERROR_REGISTRY).filter((code) => code.startsWith(`${domain}.`));
+	return Object.keys(ERROR_REGISTRY).filter((code) =>
+		code.startsWith(`${domain}.`),
+	);
 }
 
 /**

@@ -148,6 +148,48 @@ The `common/` directory has been **completely eliminated** (ADR 004). All shared
 
 See [ADR 004](docs/decisions/004-common-directory-elimination.md) for rationale.
 
+**⚠️ CRITICAL: NestJS Dependency Injection Import Rules**
+
+NestJS requires **value imports** (NOT `type` imports) for Dependency Injection to work:
+
+```typescript
+// ✅ CORRECT - Value imports for DI dependencies
+import { PrismaService } from './prisma.service';
+import { CacheService } from './cache.service';
+
+// ✅ CORRECT - Type imports for DTOs/interfaces
+import type { CreateUserDto } from './dto';
+import type { UserResponse } from './interfaces';
+
+@Injectable()
+export class UsersService {
+  constructor(
+    private readonly prisma: PrismaService,   // DI works!
+    private readonly cache: CacheService,     // DI works!
+  ) {}
+}
+```
+
+```typescript
+// ❌ WRONG - Type imports break DI
+import type { PrismaService } from './prisma.service';
+
+@Injectable()
+export class UsersService {
+  constructor(private prisma: PrismaService) {} // ERROR: Can't resolve dependencies!
+}
+```
+
+**Why:** TypeScript erases `type` imports at runtime. NestJS needs the actual class at runtime for dependency resolution.
+
+**Auto-formatter behavior:** Biome/TypeScript may show warnings like "All these imports are only used as types" - **IGNORE these warnings for DI dependencies**. The imports are required for runtime dependency injection.
+
+**Rule of thumb:**
+- Services, Repositories, Providers in constructor → **Value import**
+- DTOs, Interfaces, Types → **Type import**
+
+See [ADR 007](docs/decisions/007-nestjs-dependency-injection-imports.md) for complete details.
+
 **Key Architectural Patterns:**
 
 1. **Repository Pattern**: Each feature module has a `.repository.ts` that encapsulates Prisma queries
