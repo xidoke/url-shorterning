@@ -126,19 +126,27 @@ The API follows **NestJS modular architecture** organized as:
 
 ```
 apps/api/src/
-├── infrastructure/          # Shared infrastructure concerns
+├── infrastructure/          # Infrastructure concerns (app-specific)
 │   ├── database/           # Prisma service and module
 │   ├── cache/              # L1 (local) + L2 (Redis) caching
 │   ├── id-generator/       # Snowflake ID + Base62 encoding
-│   └── monitoring/         # Health checks, metrics
+│   └── monitoring/         # Health checks, metrics, logging
 │
-├── modules/                # Feature modules (domain logic)
-│   ├── links/             # Link CRUD operations
-│   ├── redirect/          # High-performance redirect service
-│   └── users/             # User management
-│
-└── common/                # Shared utilities (guards, decorators, etc.)
+└── modules/                # Feature modules (domain logic)
+    ├── links/             # Link CRUD operations
+    ├── redirect/          # High-performance redirect service
+    └── users/             # User management
 ```
+
+**⚠️ IMPORTANT: No `common/` directory!**
+
+The `common/` directory has been **completely eliminated** (ADR 004). All shared code now lives in workspace packages:
+- **Auth/Authorization** → `@xidoke/auth` (guards, decorators, JWT)
+- **Rate Limiting** → `@xidoke/rate-limit` (guards, storage)
+- **API Standards** → `@xidoke/api-standards` (responses, errors, filters)
+- **Validation** → Use NestJS built-in `ValidationPipe`
+
+See [ADR 004](docs/decisions/004-common-directory-elimination.md) for rationale.
 
 **Key Architectural Patterns:**
 
@@ -146,6 +154,7 @@ apps/api/src/
 2. **Service Layer**: Business logic lives in `.service.ts` files
 3. **DTO Validation**: All inputs validated using `class-validator` decorators
 4. **Workspace Packages**: Shared packages (`@xidoke/*`) are imported from workspace, not npm
+5. **No Duplication**: All shared logic in centralized packages, never in app code
 
 ### Multi-Tier Caching Strategy
 

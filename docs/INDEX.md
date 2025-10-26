@@ -54,8 +54,8 @@ docs/
 └── decisions/                  # Architecture Decision Records (ADR)
     ├── 001-monorepo.md        # Why monorepo
     ├── 002-snowflake-ids.md   # Why Snowflake IDs
-    ├── 003-multi-tier-cache.md # Why multi-tier caching
-    └── 004-event-driven.md    # Why event-driven architecture
+    ├── 003-cross-platform-env-management.md # Cross-platform .env management
+    └── 004-common-directory-elimination.md  # Why we eliminated common/ directory
 ```
 
 ---

@@ -1,8 +1,46 @@
 # Current Sprint - Sprint 2: Authentication & Security
 
-> **Status:** Planning
+> **Status:** Planning (Refactoring Phase Complete ✅)
 > **Duration:** 2 weeks (Nov 1-15, 2025)
 > **Previous:** [Sprint 1 - Foundation](./sprints/sprint-1.md) ✅ COMPLETED
+
+---
+
+## ⚡ Pre-Sprint Refactoring (COMPLETED)
+
+**Date:** 2025-10-26
+**Status:** ✅ **COMPLETE** - Ready for Sprint 2
+
+Before starting Sprint 2 work, we completed critical refactoring to clean up project structure:
+
+### What We Did:
+- ✅ **Eliminated `apps/api/src/common/` directory completely**
+- ✅ Removed all placeholder/duplicate code (7 files deleted)
+- ✅ Moved `LoggingInterceptor` → `infrastructure/monitoring/`
+- ✅ Enforced use of workspace packages (@xidoke/auth, @xidoke/rate-limit, @xidoke/api-standards)
+- ✅ All verification passed (type checking, tests, build)
+
+### Why This Matters for Sprint 2:
+- **No confusion**: Clear which packages to use for auth/rate-limit
+- **No duplication**: Won't accidentally use placeholder code
+- **Clean foundation**: Can focus on implementing features, not fighting structure
+- **Better DX**: New developers see clear package structure
+
+### Key Changes:
+```diff
+apps/api/src/
+- ├── common/                    # ❌ REMOVED
+-     ├── guards/                # Placeholders removed
+-     ├── decorators/            # Placeholders removed
+-     └── pipes/                 # Unused code removed
++ └── infrastructure/
++     └── monitoring/
++         └── logging.interceptor.ts  # Moved here
+```
+
+### Documentation:
+- 📋 [ADR 004: Common Directory Elimination](../decisions/004-common-directory-elimination.md)
+- 📋 [REFACTORING-PLAN.md - Phase 6](./REFACTORING-PLAN.md#phase-6-complete-elimination-of-common-directory-)
 
 ---
 
@@ -21,16 +59,16 @@ Build authentication, authorization, and security infrastructure to enable:
 
 ### Priority 1: Authentication Package (Week 1)
 
-#### P1.1: Create @xidoke/auth Package
+#### P1.1: Create @xidoke/auth Package ✅ DONE (Pre-Sprint Refactoring)
 **Story:** As a developer, I need a reusable auth package for all apps
 
 **Tasks:**
-- [ ] Create `packages/auth/` structure
-- [ ] Implement JWT strategy (Passport.js)
-- [ ] Create AuthGuard with JWT verification
-- [ ] Create RolesGuard for RBAC
-- [ ] Create decorators: @Public(), @Roles(), @CurrentUser()
-- [ ] Write unit tests for auth package
+- [x] Create `packages/auth/` structure ✅
+- [x] Implement JWT strategy (Passport.js) ✅
+- [x] Create AuthGuard with JWT verification ✅
+- [x] Create RolesGuard for RBAC ✅
+- [x] Create decorators: @Public(), @Roles(), @CurrentUser() ✅
+- [ ] Write unit tests for auth package ⏳ TODO
 
 **Acceptance Criteria:**
 - ✅ JWT tokens generated on login
@@ -114,15 +152,15 @@ GET    /api/v1/auth/me          # Get current user
 
 ### Priority 2: Rate Limiting Package (Week 1-2)
 
-#### P2.1: Create @xidoke/rate-limit Package
+#### P2.1: Create @xidoke/rate-limit Package ✅ DONE (Pre-Sprint Refactoring)
 **Story:** As a system, I prevent abuse with rate limiting
 
 **Tasks:**
-- [ ] Create `packages/rate-limit/` structure
-- [ ] Implement Redis-based rate limiter
-- [ ] Create RateLimitGuard with tier-based limits
-- [ ] Create @RateLimit() decorator
-- [ ] Fallback to memory storage if Redis unavailable
+- [x] Create `packages/rate-limit/` structure ✅
+- [x] Implement Redis-based rate limiter ✅
+- [x] Create RateLimitGuard with tier-based limits ✅
+- [x] Create @RateLimit() decorator ✅
+- [x] Fallback to memory storage if Redis unavailable ✅
 
 **Files to Create:**
 ```
@@ -179,14 +217,15 @@ ENTERPRISE: {
 
 ### Priority 3: API Standardization (Week 2)
 
-#### P3.1: Create @xidoke/api-standards Package
+#### P3.1: Create @xidoke/api-standards Package ✅ DONE (Pre-Sprint Refactoring)
 **Story:** As a developer, I have consistent API responses
 
 **Tasks:**
-- [ ] Create ApiResponse wrapper class
-- [ ] Standardize error codes
-- [ ] Create HttpExceptionFilter
-- [ ] Document error handling
+- [x] Create ApiResponse wrapper class ✅
+- [x] Standardize error codes ✅
+- [x] Create HttpExceptionFilter ✅
+- [x] Create TransformInterceptor ✅
+- [ ] Document error handling ⏳ TODO
 
 **Files to Create:**
 ```
