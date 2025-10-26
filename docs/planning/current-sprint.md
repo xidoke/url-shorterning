@@ -44,12 +44,81 @@ apps/api/src/
 
 ---
 
+## 🏗️ Architecture Decisions (NEW - Pre-Sprint Planning)
+
+**Date:** 2025-10-26
+**Status:** ✅ **APPROVED** - Ready for Implementation
+
+Before starting Sprint 2 work, we made critical architecture decisions to ensure scalability and excellent DX:
+
+### ADR 005: Error Code Design Pattern
+**Decision:** Hybrid approach combining RFC 9457 + Stripe-style error codes
+
+**Key Features:**
+- ✅ RFC 9457 compliant (standards-based)
+- ✅ Namespaced codes (`auth.invalid_credentials` not `1001`)
+- ✅ Request ID tracking (`req_2JfK9x8Pq1ZmN3`)
+- ✅ Structured error responses with suggestions
+- ✅ Auto-generated documentation links
+- ✅ Microservices-ready (collision-free namespaces)
+
+**Example Response:**
+```json
+{
+  "type": "https://api.xidoke.com/errors/auth/invalid-credentials",
+  "title": "Invalid Credentials",
+  "status": 401,
+  "code": "auth.invalid_credentials",
+  "request_id": "req_2JfK9x8Pq1ZmN3",
+  "detail": "The email or password you entered is incorrect",
+  "suggestions": ["Check your email and password"]
+}
+```
+
+**Why:** Best of all worlds - standards + DX + scalability
+
+📋 [Full ADR 005](../decisions/005-error-code-design.md)
+
+---
+
+### ADR 006: Authorization Architecture (CASL)
+**Decision:** Hybrid RBAC + Policy-Based with CASL
+
+**Key Features:**
+- ✅ Start simple (RBAC for roles)
+- ✅ Scale to complex (policies for ownership, teams)
+- ✅ Declarative & testable
+- ✅ <1ms authorization checks
+- ✅ NestJS native integration
+- ✅ Isomorphic (client + server)
+
+**Example Usage:**
+```typescript
+// Simple: Role-based
+@Roles('ADMIN')
+@Get('dashboard')
+
+// Complex: Policy-based (ownership + permissions)
+@CheckPolicies((ability) => ability.can('update', 'Link'))
+@Put('links/:id')
+updateLink() {
+  // Checks: user owns link OR user is team admin
+}
+```
+
+**Why:** Handles current needs (ownership) + future needs (teams, multi-tenancy)
+
+📋 [Full ADR 006](../decisions/006-authorization-architecture.md)
+
+---
+
 ## 🎯 Sprint Goal
 
 Build authentication, authorization, and security infrastructure to enable:
 - User registration & login
 - JWT-based authentication
-- Role-based access control (RBAC)
+- **Policy-based authorization (CASL)** ← NEW
+- **Enhanced error handling (RFC 9457)** ← NEW
 - Rate limiting per user tier
 - API standardization
 

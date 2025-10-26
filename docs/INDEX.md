@@ -55,7 +55,9 @@ docs/
     ├── 001-monorepo.md        # Why monorepo
     ├── 002-snowflake-ids.md   # Why Snowflake IDs
     ├── 003-cross-platform-env-management.md # Cross-platform .env management
-    └── 004-common-directory-elimination.md  # Why we eliminated common/ directory
+    ├── 004-common-directory-elimination.md  # Why we eliminated common/ directory
+    ├── 005-error-code-design.md             # Error code pattern (RFC 9457 + Stripe)
+    └── 006-authorization-architecture.md    # AuthZ with CASL (RBAC + policies)
 ```
 
 ---
