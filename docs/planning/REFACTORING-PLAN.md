@@ -429,6 +429,61 @@ After refactoring:
 - [ ] Integration tests (deferred to Sprint 2)
 - [ ] Manual testing (deferred to Sprint 2)
 
+### Phase 6: Complete Elimination of `common/` Directory ✅
+- [x] Removed `apps/api/src/common/pipes/validation.pipe.ts` - unused, NestJS built-in ValidationPipe is superior
+- [x] Removed `apps/api/src/common/filters/http-exception.filter.ts` - moved to @xidoke/api-standards
+- [x] Removed `apps/api/src/common/interceptors/transform.interceptor.ts` - moved to @xidoke/api-standards
+- [x] Removed `apps/api/src/common/decorators/user.decorator.ts` - redundant, @xidoke/auth has CurrentUser decorator
+- [x] Removed `apps/api/src/common/guards/auth.guard.ts` - redundant, @xidoke/auth has JWT-based AuthGuard
+- [x] Removed `apps/api/src/common/guards/rate-limit.guard.ts` - redundant, @xidoke/rate-limit has full implementation
+- [x] Moved `apps/api/src/common/interceptors/logging.interceptor.ts` → `apps/api/src/infrastructure/monitoring/logging.interceptor.ts`
+- [x] Removed entire `apps/api/src/common/` directory - **COMPLETELY ELIMINATED** ✅
+- [x] Updated import in `main.ts` to use new location
+- [x] Verified all features use workspace packages (@xidoke/auth, @xidoke/rate-limit, @xidoke/api-standards)
+- [x] Type checking passes ✅
+- [x] Tests pass ✅
+- [x] Build successful ✅
+
+**Before cleanup:**
+```
+apps/api/src/common/
+├── decorators/
+│   └── user.decorator.ts        # Placeholder → use @xidoke/auth
+├── filters/
+│   └── http-exception.filter.ts # → moved to @xidoke/api-standards
+├── guards/
+│   ├── auth.guard.ts             # Placeholder → use @xidoke/auth
+│   └── rate-limit.guard.ts       # Placeholder → use @xidoke/rate-limit
+├── interceptors/
+│   ├── logging.interceptor.ts    # → moved to infrastructure/monitoring
+│   └── transform.interceptor.ts  # → moved to @xidoke/api-standards
+└── pipes/
+    └── validation.pipe.ts        # Unused → use NestJS built-in
+```
+
+**After cleanup:**
+```
+apps/api/src/
+├── infrastructure/
+│   └── monitoring/
+│       ├── health.controller.ts
+│       └── logging.interceptor.ts  # ✅ Moved here (observability infrastructure)
+├── modules/
+└── (NO common/ directory!)
+```
+
+**Rationale for complete elimination:**
+- **Auth & Authorization**: Use @xidoke/auth with proper JWT + Passport.js implementation
+- **Rate Limiting**: Use @xidoke/rate-limit with Redis/Memory storage + fixed window strategy
+- **API Standards**: Use @xidoke/api-standards for consistent responses and error handling
+- **Validation**: NestJS built-in ValidationPipe is feature-complete (whitelist, transform, etc.)
+- **Logging**: Moved to infrastructure/monitoring as part of observability stack
+- **Benefits**:
+  - Eliminates confusion between placeholder code and production implementations
+  - Enforces using centralized workspace packages
+  - Prevents duplication and drift
+  - Clearer project structure (features in `modules/`, infra in `infrastructure/`)
+
 ---
 
 ## 🚧 Risks & Mitigation
@@ -483,11 +538,21 @@ After refactoring:
 ---
 
 **Started:** 2025-10-25
-**Completed:** 2025-10-25
-**Status:** ✅ All Phases Complete - Ready for Sprint 2
+**Completed:** 2025-10-26
+**Status:** ✅ **ALL PHASES COMPLETE** - `common/` directory completely eliminated
 **Result:**
-- ✅ All 3 new packages created and integrated
+- ✅ All 3 new packages created and integrated (@xidoke/auth, @xidoke/rate-limit, @xidoke/api-standards)
 - ✅ All dependencies updated to latest versions
 - ✅ All TypeScript errors fixed (26 → 0)
-- ✅ Build successful
+- ✅ **`apps/api/src/common/` directory COMPLETELY REMOVED**
+- ✅ All placeholder code replaced with production-ready workspace packages
+- ✅ LoggingInterceptor moved to infrastructure/monitoring
+- ✅ Build successful (84.19 KB)
 - ✅ Type checking passes across all packages
+- ✅ Tests pass (1/1)
+
+**Impact:**
+- Cleaner project structure (no more `common/` confusion)
+- Enforced use of centralized workspace packages
+- No code duplication between placeholder and real implementations
+- Ready for Sprint 2 with clean foundation

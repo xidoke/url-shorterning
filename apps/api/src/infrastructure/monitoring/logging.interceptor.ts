@@ -10,7 +10,7 @@ import { tap } from "rxjs/operators";
 
 /**
  * Logging Interceptor
- * Logs HTTP requests and responses
+ * Logs HTTP requests and responses for observability
  */
 @Injectable()
 export class LoggingInterceptor implements NestInterceptor {
