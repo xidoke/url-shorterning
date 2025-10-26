@@ -4,6 +4,7 @@ import { Logger, ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import {
 	HttpExceptionFilter,
+	RequestIdMiddleware,
 	TransformInterceptor,
 } from "@xidoke/api-standards";
 import { config } from "dotenv";
@@ -28,6 +29,9 @@ config({ path: resolve(__dirname, "../../../.env") });
 async function bootstrap() {
 	const logger = new Logger("Bootstrap");
 	const app = await NestFactory.create(AppModule);
+
+	// Request ID middleware (must be first)
+	app.use(new RequestIdMiddleware().use.bind(new RequestIdMiddleware()));
 
 	// Global validation pipe
 	app.useGlobalPipes(
