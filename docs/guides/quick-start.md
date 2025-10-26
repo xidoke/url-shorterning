@@ -32,14 +32,20 @@ createdb urlshortener
 ## 3. Configure Environment
 
 ```bash
+# Copy example to .env (only need to do this once)
 cp .env.example .env
-cp apps/api/.env.example apps/api/.env
+
+# The setup script will automatically copy .env to packages that need it
+# This runs automatically after pnpm install via postinstall hook
+pnpm setup:env
 ```
 
 Edit `.env` if needed:
 ```env
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/urlshortener?schema=public"
 ```
+
+**Note:** The `.env` file is automatically copied to `packages/database/.env` by the setup script. This is cross-platform compatible (works on Windows, Mac, Linux) and doesn't rely on symlinks.
 
 ## 4. Setup Prisma
 

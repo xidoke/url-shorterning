@@ -1,3 +1,5 @@
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Logger, ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import {
@@ -5,9 +7,6 @@ import {
 	TransformInterceptor,
 } from "@xidoke/api-standards";
 import { config } from "dotenv";
-import { resolve } from "path";
-import { fileURLToPath } from "url";
-import { dirname } from "path";
 import { AppModule } from "./app.module";
 import { LoggingInterceptor } from "./common/interceptors/logging.interceptor";
 
@@ -15,7 +14,15 @@ import { LoggingInterceptor } from "./common/interceptors/logging.interceptor";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-// Load environment variables from workspace root
+/**
+ * Load environment variables from workspace root (.env)
+ *
+ * This is the standard approach for NestJS apps in monorepo:
+ * - Apps load .env programmatically (via dotenv)
+ * - Packages use copied .env (via setup script for Prisma CLI)
+ *
+ * Path: dist/main.js -> ../../../.env (workspace root)
+ */
 config({ path: resolve(__dirname, "../../../.env") });
 
 async function bootstrap() {
