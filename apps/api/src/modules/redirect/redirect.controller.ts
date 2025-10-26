@@ -51,34 +51,9 @@ export class RedirectController {
 			// 302 redirect (temporary - allows tracking)
 			return res.redirect(302, longUrl);
 		} catch (error: unknown) {
-			// Type guard for errors with status property
-			const hasStatus = (
-				err: unknown,
-			): err is { status: number; message?: string } => {
-				return typeof err === "object" && err !== null && "status" in err;
-			};
-
-			// For 404s, return a user-friendly page
-			if (hasStatus(error) && error.status === 404) {
-				return res.status(404).json({
-					error: "Link not found",
-					message: "This short link does not exist or has been deleted",
-				});
-			}
-
-			// For expired/disabled links
-			if (hasStatus(error) && error.status === 410) {
-				return res.status(410).json({
-					error: "Link unavailable",
-					message: error.message || "Link is no longer available",
-				});
-			}
-
-			// Generic error
-			return res.status(500).json({
-				error: "Internal server error",
-				message: "An error occurred while processing your request",
-			});
+			// Let ProblemDetailsFilter handle AppException errors
+			// This ensures RFC 9457 compliance and consistent error format
+			throw error;
 		}
 	}
 }

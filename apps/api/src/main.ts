@@ -11,6 +11,12 @@ import { config } from "dotenv";
 import { AppModule } from "./app.module";
 import { LoggingInterceptor } from "./infrastructure/monitoring/logging.interceptor";
 
+// Fix BigInt JSON serialization globally
+// BigInt values need to be converted to strings for JSON
+(BigInt.prototype as any).toJSON = function () {
+	return this.toString();
+};
+
 // Get current directory in ESM
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
