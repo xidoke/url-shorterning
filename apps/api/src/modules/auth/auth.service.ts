@@ -2,10 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../infrastructure/database/prisma.service";
 import { PasswordService, TokenService } from "@xidoke/auth";
 import { RefreshTokenService } from "./services/refresh-token.service";
-import {
-	InsufficientPermissionsException,
-	ErrorCodes,
-} from "@xidoke/api-standards";
+import { InsufficientPermissionsException } from "@xidoke/api-standards";
 import type { RegisterDto } from "./dto/register.dto";
 import type { LoginDto } from "./dto/login.dto";
 
