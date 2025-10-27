@@ -61,40 +61,24 @@ export class RedirectService {
 			});
 
 			if (!link) {
-				throw new LinkNotFoundException(
-					"This short link does not exist or has been deleted",
-					{
-						shortCode,
-					},
-				);
+				throw new LinkNotFoundException(shortCode);
 			}
 
 			// Check if link is expired
 			if (link.expiresAt && new Date() > link.expiresAt) {
-				throw new LinkExpiredException("This short link has expired", {
-					shortCode,
+				throw new LinkExpiredException(shortCode, {
 					expiresAt: link.expiresAt.toISOString(),
 				});
 			}
 
 			// Check if link is disabled
 			if (link.status === "DISABLED") {
-				throw new LinkDisabledException(
-					"This short link has been disabled by its owner",
-					{
-						shortCode,
-					},
-				);
+				throw new LinkDisabledException(shortCode);
 			}
 
 			// Check if link is deleted
 			if (link.status === "DELETED") {
-				throw new LinkNotFoundException(
-					"This short link does not exist or has been deleted",
-					{
-						shortCode,
-					},
-				);
+				throw new LinkNotFoundException(shortCode);
 			}
 
 			// Cache the result

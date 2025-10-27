@@ -86,7 +86,8 @@
 			]
 		},
 		"moduleNameMapper": {
-			"^(\\.{1,2}/.*)\\.js$": "$1"
+			"^(\\.{1,2}/.*)\\.js$": "$1",
+			"^nanoid$": "<rootDir>/__mocks__/nanoid.ts"
 		},
 		"transformIgnorePatterns": [
 			"node_modules/(?!nanoid)"

@@ -22,13 +22,12 @@ export class UsersService {
 				name: true,
 				tier: true,
 				createdAt: true,
+				updatedAt: true,
 			},
 		});
 
 		if (!user) {
-			throw new UserNotFoundException("User not found", {
-				userId: id.toString(),
-			});
+			throw new UserNotFoundException(id.toString());
 		}
 
 		return {
@@ -37,6 +36,7 @@ export class UsersService {
 			name: user.name,
 			tier: user.tier,
 			createdAt: user.createdAt.toISOString(),
+			updatedAt: user.updatedAt.toISOString(),
 		};
 	}
 
