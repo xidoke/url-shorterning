@@ -16,7 +16,7 @@ import { RedirectService } from './redirect.service';
 
 describe('RedirectService', () => {
   let service: RedirectService;
-  let prisma: jest.Mocked<PrismaService>;
+  let prisma: any;
   let cache: jest.Mocked<LocalCacheService>;
   let metrics: jest.Mocked<MetricsService>;
 
@@ -30,10 +30,10 @@ describe('RedirectService', () => {
   beforeEach(async () => {
     const mockPrismaService = {
       link: {
-        findUnique: jest.fn(),
-        update: jest.fn(),
+        findUnique: jest.fn() as any,
+        update: jest.fn() as any,
       },
-    };
+    } as any;
 
     const mockCacheService = {
       get: jest.fn(),
@@ -66,7 +66,7 @@ describe('RedirectService', () => {
     }).compile();
 
     service = module.get<RedirectService>(RedirectService);
-    prisma = module.get(PrismaService) as jest.Mocked<PrismaService>;
+    prisma = module.get(PrismaService) as any;
     cache = module.get(LocalCacheService) as jest.Mocked<LocalCacheService>;
     metrics = module.get(MetricsService) as jest.Mocked<MetricsService>;
   });

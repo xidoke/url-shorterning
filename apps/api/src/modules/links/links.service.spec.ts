@@ -21,7 +21,7 @@ import { LinksService } from './links.service';
 
 describe('LinksService', () => {
   let service: LinksService;
-  let repository: jest.Mocked<LinksRepository>;
+  let repository: any;
   let snowflake: jest.Mocked<SnowflakeService>;
   let base62: jest.Mocked<Base62Service>;
   let cache: jest.Mocked<LocalCacheService>;

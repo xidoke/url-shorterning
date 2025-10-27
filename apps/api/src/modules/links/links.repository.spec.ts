@@ -11,7 +11,7 @@ import { LinksRepository } from './links.repository';
 
 describe('LinksRepository', () => {
   let repository: LinksRepository;
-  let prisma: jest.Mocked<PrismaService>;
+  let prisma: any;
 
   const mockLink: Link = {
     id: BigInt('12345'),
@@ -33,13 +33,13 @@ describe('LinksRepository', () => {
   beforeEach(async () => {
     const mockPrismaService = {
       link: {
-        create: jest.fn(),
-        findUnique: jest.fn(),
-        findMany: jest.fn(),
-        count: jest.fn(),
-        update: jest.fn(),
+        create: jest.fn() as any,
+        findUnique: jest.fn() as any,
+        findMany: jest.fn() as any,
+        count: jest.fn() as any,
+        update: jest.fn() as any,
       },
-    };
+    } as any;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -52,7 +52,7 @@ describe('LinksRepository', () => {
     }).compile();
 
     repository = module.get<LinksRepository>(LinksRepository);
-    prisma = module.get(PrismaService) as jest.Mocked<PrismaService>;
+    prisma = module.get(PrismaService) as any;
   });
 
   afterEach(() => {
