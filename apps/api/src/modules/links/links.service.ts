@@ -4,6 +4,7 @@ import {
 	InvalidUrlException,
 	LinkNotFoundException,
 	OwnershipRequiredException,
+	ResponseBuilder,
 } from "@xidoke/api-standards";
 import { isValidUrl } from "@xidoke/types";
 // Value imports for NestJS Dependency Injection (NOT type imports!)
@@ -13,10 +14,7 @@ import { SnowflakeService } from "../../infrastructure/id-generator/snowflake.se
 // Type-only imports for DTOs and interfaces
 import type { CreateLinkDto } from "./dto/create-link.dto";
 import type { UpdateLinkDto } from "./dto/update-link.dto";
-import type {
-	LinkResponse,
-	PaginatedLinksResponse,
-} from "./interfaces/link.interface";
+import type { LinkResponse } from "./interfaces/link.interface";
 import { LinksRepository } from "./links.repository";
 
 /**
@@ -80,22 +78,20 @@ export class LinksService {
 		userId: bigint,
 		page = 1,
 		pageSize = 10,
-	): Promise<PaginatedLinksResponse> {
+	) {
 		const { links, total } = await this.repository.findByUser(
 			userId,
 			page,
 			pageSize,
 		);
 
-		return {
-			data: links.map((link) => this.formatResponse(link)),
-			pagination: {
-				page,
-				pageSize,
-				total,
-				totalPages: Math.ceil(total / pageSize),
-			},
-		};
+		// Use ResponseBuilder.paginated() to avoid nested data
+		return ResponseBuilder.paginated(
+			links.map((link) => this.formatResponse(link)),
+			page,
+			pageSize,
+			total,
+		);
 	}
 
 	/**

@@ -4,17 +4,26 @@
 	"rootDir": ".",
 	"testEnvironment": "node",
 	"testRegex": ".e2e-spec.ts$",
+	"testTimeout": 30000,
+	"maxWorkers": "50%",
+	"forceExit": true,
+	"setupFilesAfterEnv": ["<rootDir>/jest-setup.ts"],
 	"extensionsToTreatAsEsm": [".ts"],
 	"transform": {
-		"^.+\\.tsx?$": [
+		"^.+\\.(t|j)sx?$": [
 			"ts-jest",
 			{
-				"useESM": true
+				"useESM": true,
+				"tsconfig": {
+					"module": "ESNext",
+					"moduleResolution": "node"
+				}
 			}
 		]
 	},
 	"moduleNameMapper": {
-		"^(\\.{1,2}/.*)\\.js$": "$1"
+		"^(\\.{1,2}/.*)\\.js$": "$1",
+		"^nanoid$": "<rootDir>/__mocks__/nanoid.ts"
 	},
 	"transformIgnorePatterns": [
 		"node_modules/(?!nanoid)"
