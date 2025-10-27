@@ -105,15 +105,12 @@ export class LinksService {
 		const link = await this.repository.findById(id);
 
 		if (!link) {
-			throw new LinkNotFoundException("Link not found", {
-				linkId: id.toString(),
-			});
+			throw new LinkNotFoundException(id.toString());
 		}
 
 		// Check ownership
 		if (link.userId !== userId) {
-			throw new OwnershipRequiredException("You do not own this link", {
-				linkId: id.toString(),
+			throw new OwnershipRequiredException("link", id.toString(), {
 				userId: userId.toString(),
 			});
 		}
@@ -132,15 +129,12 @@ export class LinksService {
 		const link = await this.repository.findById(id);
 
 		if (!link) {
-			throw new LinkNotFoundException("Link not found", {
-				linkId: id.toString(),
-			});
+			throw new LinkNotFoundException(id.toString());
 		}
 
 		// Check ownership
 		if (link.userId !== userId) {
-			throw new OwnershipRequiredException("You do not own this link", {
-				linkId: id.toString(),
+			throw new OwnershipRequiredException("link", id.toString(), {
 				userId: userId.toString(),
 			});
 		}
@@ -166,15 +160,12 @@ export class LinksService {
 		const link = await this.repository.findById(id);
 
 		if (!link) {
-			throw new LinkNotFoundException("Link not found", {
-				linkId: id.toString(),
-			});
+			throw new LinkNotFoundException(id.toString());
 		}
 
 		// Check ownership
 		if (link.userId !== userId) {
-			throw new OwnershipRequiredException("You do not own this link", {
-				linkId: id.toString(),
+			throw new OwnershipRequiredException("link", id.toString(), {
 				userId: userId.toString(),
 			});
 		}
@@ -195,15 +186,12 @@ export class LinksService {
 		const link = await this.repository.findById(id);
 
 		if (!link) {
-			throw new LinkNotFoundException("Link not found", {
-				linkId: id.toString(),
-			});
+			throw new LinkNotFoundException(id.toString());
 		}
 
 		// Check ownership
 		if (link.userId !== userId) {
-			throw new OwnershipRequiredException("You do not own this link", {
-				linkId: id.toString(),
+			throw new OwnershipRequiredException("link", id.toString(), {
 				userId: userId.toString(),
 			});
 		}
