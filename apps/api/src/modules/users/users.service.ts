@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { UserNotFoundException } from "@xidoke/api-standards";
 import { PrismaService } from "../../infrastructure/database/prisma.service";
+import { SnowflakeService } from "../../infrastructure/id-generator/snowflake.service";
 
 /**
  * Users Service
@@ -8,7 +9,10 @@ import { PrismaService } from "../../infrastructure/database/prisma.service";
  */
 @Injectable()
 export class UsersService {
-	constructor(private readonly prisma: PrismaService) {}
+	constructor(
+		private readonly prisma: PrismaService,
+		private readonly snowflake: SnowflakeService,
+	) {}
 
 	/**
 	 * Find user by ID
@@ -55,8 +59,13 @@ export class UsersService {
 	 * Create a new user
 	 */
 	async create(data: { email: string; passwordHash: string; name?: string }) {
+		const id = this.snowflake.generateId();
+
 		const user = await this.prisma.user.create({
-			data,
+			data: {
+				id,
+				...data,
+			},
 		});
 
 		return user;

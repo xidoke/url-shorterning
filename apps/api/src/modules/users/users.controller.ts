@@ -1,5 +1,6 @@
 import { Controller, Get, UseGuards } from "@nestjs/common";
 import type { User } from "@prisma/client";
+import { ResponseBuilder } from "@xidoke/api-standards";
 import { Action, AuthGuard, CheckPolicies, CurrentUser } from "@xidoke/auth";
 import { UsersService } from "./users.service";
 
@@ -21,6 +22,7 @@ export class UsersController {
 	@Get("me")
 	@CheckPolicies((ability) => ability.can(Action.Read, "User"))
 	async getProfile(@CurrentUser() user: User) {
-		return this.usersService.findById(BigInt(user.id));
+		const userData = await this.usersService.findById(BigInt(user.id));
+		return ResponseBuilder.success(userData);
 	}
 }

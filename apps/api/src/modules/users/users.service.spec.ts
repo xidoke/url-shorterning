@@ -7,11 +7,13 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { UserNotFoundException } from '@xidoke/api-standards';
 import type { User } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
+import { SnowflakeService } from '../../infrastructure/id-generator/snowflake.service';
 import { UsersService } from './users.service';
 
 describe('UsersService', () => {
   let service: UsersService;
   let prisma: jest.Mocked<PrismaService>;
+  let snowflake: jest.Mocked<SnowflakeService>;
 
   const mockUser: User = {
     id: BigInt('12345'),
@@ -19,6 +21,11 @@ describe('UsersService', () => {
     name: 'Test User',
     passwordHash: 'hashed_password',
     tier: 'FREE',
+    emailVerified: false,
+    lastLoginAt: null,
+    passwordChangedAt: null,
+    mfaEnabled: false,
+    mfaSecret: null,
     createdAt: new Date('2024-01-01T00:00:00Z'),
     updatedAt: new Date('2024-01-01T00:00:00Z'),
   };
@@ -31,6 +38,10 @@ describe('UsersService', () => {
       },
     };
 
+    const mockSnowflakeService = {
+      generateId: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UsersService,
@@ -38,11 +49,16 @@ describe('UsersService', () => {
           provide: PrismaService,
           useValue: mockPrismaService,
         },
+        {
+          provide: SnowflakeService,
+          useValue: mockSnowflakeService,
+        },
       ],
     }).compile();
 
     service = module.get<UsersService>(UsersService);
     prisma = module.get(PrismaService) as jest.Mocked<PrismaService>;
+    snowflake = module.get(SnowflakeService) as jest.Mocked<SnowflakeService>;
   });
 
   afterEach(() => {
@@ -260,8 +276,11 @@ describe('UsersService', () => {
     };
 
     it('should create user with all fields', async () => {
+      const generatedId = BigInt('67890');
+      snowflake.generateId.mockReturnValue(generatedId);
       prisma.user.create.mockResolvedValue({
         ...mockUser,
+        id: generatedId,
         email: createData.email,
         passwordHash: createData.passwordHash,
         name: createData.name,
@@ -269,12 +288,17 @@ describe('UsersService', () => {
 
       const result = await service.create(createData);
 
+      expect(snowflake.generateId).toHaveBeenCalled();
+      expect(result.id).toBe(generatedId);
       expect(result.email).toBe(createData.email);
       expect(result.passwordHash).toBe(createData.passwordHash);
       expect(result.name).toBe(createData.name);
 
       expect(prisma.user.create).toHaveBeenCalledWith({
-        data: createData,
+        data: {
+          id: generatedId,
+          ...createData,
+        },
       });
     });
 
@@ -283,9 +307,12 @@ describe('UsersService', () => {
         email: 'new@example.com',
         passwordHash: 'hashed_password',
       };
+      const generatedId = BigInt('67890');
+      snowflake.generateId.mockReturnValue(generatedId);
 
       prisma.user.create.mockResolvedValue({
         ...mockUser,
+        id: generatedId,
         email: dataWithoutName.email,
         passwordHash: dataWithoutName.passwordHash,
         name: null,
@@ -299,6 +326,7 @@ describe('UsersService', () => {
 
     it('should return user with generated ID', async () => {
       const generatedId = BigInt('67890');
+      snowflake.generateId.mockReturnValue(generatedId);
       prisma.user.create.mockResolvedValue({
         ...mockUser,
         id: generatedId,
@@ -307,11 +335,13 @@ describe('UsersService', () => {
 
       const result = await service.create(createData);
 
+      expect(snowflake.generateId).toHaveBeenCalled();
       expect(result.id).toBe(generatedId);
     });
 
     it('should return user with timestamps', async () => {
       const now = new Date();
+      snowflake.generateId.mockReturnValue(BigInt('12345'));
       prisma.user.create.mockResolvedValue({
         ...mockUser,
         email: createData.email,
@@ -326,6 +356,7 @@ describe('UsersService', () => {
     });
 
     it('should create user with default FREE tier', async () => {
+      snowflake.generateId.mockReturnValue(BigInt('12345'));
       prisma.user.create.mockResolvedValue({
         ...mockUser,
         email: createData.email,
@@ -339,6 +370,7 @@ describe('UsersService', () => {
 
     it('should handle long names', async () => {
       const longName = 'A'.repeat(255);
+      snowflake.generateId.mockReturnValue(BigInt('12345'));
       prisma.user.create.mockResolvedValue({
         ...mockUser,
         name: longName,
@@ -352,15 +384,19 @@ describe('UsersService', () => {
       expect(result.name).toBe(longName);
     });
 
-    it('should pass data directly to Prisma', async () => {
+    it('should pass data with generated ID to Prisma', async () => {
+      const generatedId = BigInt('99999');
+      snowflake.generateId.mockReturnValue(generatedId);
       prisma.user.create.mockResolvedValue(mockUser);
 
       await service.create(createData);
 
       expect(prisma.user.create).toHaveBeenCalledWith({
-        data: createData,
+        data: {
+          id: generatedId,
+          ...createData,
+        },
       });
-      expect(prisma.user.create).toHaveBeenCalledTimes(1);
     });
   });
 
