@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../infrastructure/database/prisma.service";
+import { SnowflakeService } from "../../infrastructure/id-generator/snowflake.service";
 import { PasswordService, TokenService } from "@xidoke/auth";
 import { RefreshTokenService } from "./services/refresh-token.service";
 import { InsufficientPermissionsException } from "@xidoke/api-standards";
@@ -14,6 +15,7 @@ import type { LoginDto } from "./dto/login.dto";
 export class AuthService {
 	constructor(
 		private readonly prisma: PrismaService,
+		private readonly snowflake: SnowflakeService,
 		private readonly passwordService: PasswordService,
 		private readonly refreshTokenService: RefreshTokenService,
 		private readonly tokenService: TokenService,
@@ -47,9 +49,13 @@ export class AuthService {
 		// Hash password
 		const passwordHash = await this.passwordService.hash(dto.password);
 
+		// Generate Snowflake ID
+		const userId = this.snowflake.generateId();
+
 		// Create user
 		const user = await this.prisma.user.create({
 			data: {
+				id: userId,
 				email: dto.email.toLowerCase(),
 				passwordHash,
 				name: dto.name,
