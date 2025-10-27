@@ -11,6 +11,7 @@ import { IdGeneratorModule } from "./infrastructure/id-generator/id-generator.mo
 import { MonitoringModule } from "./infrastructure/monitoring/monitoring.module";
 
 // Modules
+import { AuthModule as AuthEndpointsModule } from "./modules/auth/auth.module";
 import { LinksModule } from "./modules/links/links.module";
 import { RedirectModule } from "./modules/redirect/redirect.module";
 import { UsersModule } from "./modules/users/users.module";
@@ -30,6 +31,7 @@ import { UsersModule } from "./modules/users/users.module";
 		MonitoringModule,
 
 		// Feature modules
+		AuthEndpointsModule, // Authentication endpoints (register, login, refresh, logout)
 		LinksModule,
 		RedirectModule,
 		UsersModule,
