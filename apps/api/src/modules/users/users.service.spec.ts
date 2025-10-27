@@ -33,10 +33,10 @@ describe('UsersService', () => {
   beforeEach(async () => {
     const mockPrismaService = {
       user: {
-        findUnique: jest.fn(),
-        create: jest.fn(),
+        findUnique: jest.fn() as any,
+        create: jest.fn() as any,
       },
-    };
+    } as any;
 
     const mockSnowflakeService = {
       generateId: jest.fn(),
@@ -57,7 +57,7 @@ describe('UsersService', () => {
     }).compile();
 
     service = module.get<UsersService>(UsersService);
-    prisma = module.get(PrismaService) as jest.Mocked<PrismaService>;
+    prisma = module.get(PrismaService) as any;
     snowflake = module.get(SnowflakeService) as jest.Mocked<SnowflakeService>;
   });
 
