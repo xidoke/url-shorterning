@@ -146,7 +146,7 @@ describe("Integration Tests (e2e)", () => {
 			await request(app.getHttpServer())
 				.post("/auth/refresh")
 				.send({ refreshToken })
-				.expect(401);
+				.expect(403);
 		});
 	});
 

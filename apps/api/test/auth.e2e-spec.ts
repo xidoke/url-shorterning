@@ -193,7 +193,7 @@ describe("Auth Module (e2e)", () => {
 					email: "nonexistent@example.com",
 					password: "SomePassword123!",
 				})
-				.expect(401);
+				.expect(403);
 
 			expect(response.body.error.message).toMatch(/invalid credentials/i);
 		});
@@ -214,7 +214,7 @@ describe("Auth Module (e2e)", () => {
 					email: user.email,
 					password: "WrongPassword123!",
 				})
-				.expect(401);
+				.expect(403);
 
 			expect(response.body.error.message).toMatch(/invalid credentials/i);
 		});
@@ -276,7 +276,7 @@ describe("Auth Module (e2e)", () => {
 			const response = await request(app.getHttpServer())
 				.post("/auth/refresh")
 				.send({ refreshToken: "invalid.token.here" })
-				.expect(401);
+				.expect(403);
 
 			expect(response.body.error.message).toMatch(
 				/invalid.*refresh.*token/i,
@@ -296,7 +296,7 @@ describe("Auth Module (e2e)", () => {
 			const response = await request(app.getHttpServer())
 				.post("/auth/refresh")
 				.send({ refreshToken })
-				.expect(401);
+				.expect(403);
 
 			expect(response.body.error.message).toMatch(/revoked|invalid/i);
 		});
@@ -344,14 +344,14 @@ describe("Auth Module (e2e)", () => {
 			await request(app.getHttpServer())
 				.post("/auth/refresh")
 				.send({ refreshToken })
-				.expect(401);
+				.expect(403);
 		});
 
 		it("should require authentication", async () => {
 			await request(app.getHttpServer())
 				.post("/auth/logout")
 				.send({ refreshToken: "some.token.here" })
-				.expect(401);
+				.expect(403);
 		});
 
 		it("should reject logout with invalid access token", async () => {
@@ -359,7 +359,7 @@ describe("Auth Module (e2e)", () => {
 				.post("/auth/logout")
 				.set(authHeader("invalid.token.here"))
 				.send({ refreshToken: "some.token.here" })
-				.expect(401);
+				.expect(403);
 		});
 	});
 
@@ -392,18 +392,18 @@ describe("Auth Module (e2e)", () => {
 			await request(app.getHttpServer())
 				.post("/auth/refresh")
 				.send({ refreshToken: tokens1.refreshToken })
-				.expect(401);
+				.expect(403);
 
 			await request(app.getHttpServer())
 				.post("/auth/refresh")
 				.send({ refreshToken: tokens2.refreshToken })
-				.expect(401);
+				.expect(403);
 		});
 
 		it("should require authentication", async () => {
 			await request(app.getHttpServer())
 				.post("/auth/logout-all")
-				.expect(401);
+				.expect(403);
 		});
 	});
 

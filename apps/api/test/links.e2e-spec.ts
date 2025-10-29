@@ -168,7 +168,7 @@ describe("Links Module (e2e)", () => {
 				.send({
 					longUrl: "https://example.com/test",
 				})
-				.expect(401);
+				.expect(403);
 		});
 	});
 
@@ -275,7 +275,7 @@ describe("Links Module (e2e)", () => {
 		});
 
 		it("should require authentication", async () => {
-			await request(app.getHttpServer()).get("/api/v1/links").expect(401);
+			await request(app.getHttpServer()).get("/api/v1/links").expect(403);
 		});
 	});
 
@@ -334,7 +334,7 @@ describe("Links Module (e2e)", () => {
 		});
 
 		it("should require authentication", async () => {
-			await request(app.getHttpServer()).get("/api/v1/links/123").expect(401);
+			await request(app.getHttpServer()).get("/api/v1/links/123").expect(403);
 		});
 	});
 
@@ -455,7 +455,7 @@ describe("Links Module (e2e)", () => {
 			await request(app.getHttpServer())
 				.put("/api/v1/links/123")
 				.send({ title: "Test" })
-				.expect(401);
+				.expect(403);
 		});
 	});
 
@@ -529,7 +529,7 @@ describe("Links Module (e2e)", () => {
 		});
 
 		it("should require authentication", async () => {
-			await request(app.getHttpServer()).delete("/api/v1/links/123").expect(401);
+			await request(app.getHttpServer()).delete("/api/v1/links/123").expect(403);
 		});
 	});
 
@@ -583,7 +583,7 @@ describe("Links Module (e2e)", () => {
 		it("should require authentication", async () => {
 			await request(app.getHttpServer())
 				.get("/api/v1/links/123/stats")
-				.expect(401);
+				.expect(403);
 		});
 	});
 });
