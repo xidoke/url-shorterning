@@ -1,7 +1,7 @@
 # Discovered Tasks & Improvements
 
 > **Last Groomed**: 2025-10-30
-> **Total Items**: 3/20 (1 High, 2 Medium, 0 Low)
+> **Total Items**: 4/20 (1 High, 3 Medium, 0 Low)
 > **Next Grooming**: 2025-11-04 (weekly - Monday)
 > **Purpose**: Track tasks discovered during development but not fixed immediately
 
@@ -44,6 +44,22 @@
 - **Effort**: S (15-30 min with automated script, or 1 hour manual)
 - **Related**: Phase 2 plan includes automation script
 - **Proposed Sprint**: Next (should automate in Phase 2)
+
+### [DOCS] Enhance Developer Experience Guide
+- **Discovered In**: Phase 2 planning (Oct 30, 2025), Task 2.5 deferred
+- **Context**: Phase 2 documentation improvements - DX guide needs expansion
+- **Problem**: `docs/guides/development.md` lacks comprehensive IDE setup, debugging, troubleshooting guidance
+- **Impact**: Slower onboarding for new developers, repeated questions about setup
+- **Missing Content**:
+  - IDE setup recommendations (VSCode extensions: Prisma, ESLint, Biome, etc.)
+  - Debugging guide (NestJS with breakpoints, Jest tests, Prisma queries)
+  - Troubleshooting common issues (port conflicts, Prisma client issues, Redis connection)
+  - Hot reload configuration and tips
+  - Performance profiling guide (Node.js profiler, NestJS metrics)
+- **Files**: `docs/guides/development.md`
+- **Effort**: M (2-3 hours to add all sections with examples)
+- **Related**: Domain 7 (Developer Experience), Phase 2 Task 2.5
+- **Proposed Sprint**: Phase 2 completion or Sprint 4 (not blocking, DX improvement)
 
 ---
 
