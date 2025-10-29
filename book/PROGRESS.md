@@ -11,12 +11,12 @@
 ## 📊 Overall Progress
 
 ### Essential Version
-- **Completed**: 1/22 chapters (4.5%)
+- **Completed**: 2/23 chapters (8.7%)
 - **In Progress**: 0
 - **Planned**: 21
 
 ### Deep Dive Version
-- **Completed**: 1/22 chapters (4.5%)
+- **Completed**: 2/23 chapters (8.7%)
 - **In Progress**: 0
 - **Planned**: 21
 
@@ -28,7 +28,13 @@
 
 | Chapter | Essential | Deep Dive | Notes |
 |---------|-----------|-----------|-------|
-| 00-preface.md | ✅ Complete | ✅ Complete | Initial setup and context |
+| 00-preface.md | ✅ Complete (2.5k words) | ✅ Complete (5k words) | Initial setup and context |
+
+### Part I: Foundation Architecture
+
+| Chapter | Essential | Deep Dive | Notes |
+|---------|-----------|-----------|-------|
+| 01-monorepo.md | ✅ Complete (2.5k words) | ✅ Complete (7.5k words) | Monorepo setup, pnpm + TurboRepo |
 
 ---
 
@@ -37,10 +43,11 @@
 ### Part I: Foundation Architecture (3 chapters)
 
 #### Chapter 1: Why Monorepo?
-- **Essential**: 📝 Planned
-- **Deep Dive**: 📝 Planned
+- **Essential**: ✅ Complete (2025-10-28)
+- **Deep Dive**: ✅ Complete (2025-10-28)
 - **Source**: ADR 001, turbo.json, pnpm-workspace.yaml
 - **Key Topics**: Monorepo vs polyrepo, TurboRepo, pnpm workspaces
+- **Word Count**: Essential 2.5k, Deep Dive 7.5k
 
 #### Chapter 2: Database Architecture
 - **Essential**: 📝 Planned
