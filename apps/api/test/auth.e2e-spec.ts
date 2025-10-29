@@ -27,6 +27,10 @@ describe("Auth Module (e2e)", () => {
 		await closeTestApp(app);
 	});
 
+	afterEach(async () => {
+		await cleanupDatabase(app);
+	});
+
 	describe("POST /auth/register", () => {
 		it("should register a new user successfully", async () => {
 			const user = generateTestUser();
