@@ -13,12 +13,12 @@
 
 ### Part I: Foundation Architecture
 - **Topic 1**: 4/4 sections ✅ COMPLETE (~30.5k words)
-- **Topic 2**: 1/5 sections 🚧 IN PROGRESS (~6k words)
+- **Topic 2**: 2/5 sections 🚧 IN PROGRESS (~12k words)
 
 ### All Sections Across Book
-- **Completed**: 5/60+ sections (8.3%)
+- **Completed**: 6/60+ sections (10%)
 - **In Progress**: 0
-- **Planned**: 55+
+- **Planned**: 54+
 
 ---
 
@@ -48,12 +48,12 @@
 | Section | Essential | Deep Dive | Notes |
 |---------|-----------|-----------|-------|
 | 2.1 Choosing Prisma ORM | ✅ 1.8k words | ✅ 4.2k words | ORM selection, type safety, migrations |
-| 2.2 Schema Design | 📝 Planned | 📝 Planned | Indexes, relations, constraints |
+| 2.2 Schema Design | ✅ 2k words | ✅ 4.8k words | Indexes, relations, constraints, soft deletes |
 | 2.3 Snowflake IDs | 📝 Planned | 📝 Planned | Distributed ID generation |
 | 2.4 Base62 Encoding | 📝 Planned | 📝 Planned | Short code generation |
 | 2.5 Migration Strategy | 📝 Planned | 📝 Planned | Dev vs production migrations |
 
-**Topic 2 Progress**: 1/5 sections (20%), ~6k words
+**Topic 2 Progress**: 2/5 sections (40%), ~12.8k words
 
 ---
 
@@ -103,10 +103,11 @@ The book was reorganized from large chapters into focused sections. Each section
 - **Location**: `part-01-foundation/02-database-design/01-choosing-prisma.md`
 
 **Section 2.2: Schema Design Principles**
-- **Essential**: 📝 Planned
-- **Deep Dive**: 📝 Planned
-- **Source**: schema.prisma, table designs
-- **Key Topics**: Relations, indexes, constraints, naming conventions
+- **Essential**: ✅ Complete (2025-10-29, 2k words)
+- **Deep Dive**: ✅ Complete (2025-10-29, 4.8k words)
+- **Source**: schema.prisma, index strategies, foreign key cascades
+- **Key Topics**: Strategic indexes (filter-first), foreign key cascade rules, soft deletes with status enum, optimistic locking with version field, explicit column types
+- **Location**: `part-01-foundation/02-database-design/02-schema-design.md`
 
 **Section 2.3: Snowflake ID Generation**
 - **Essential**: 📝 Planned
@@ -368,38 +369,38 @@ The book was reorganized from large chapters into focused sections. Each section
 ### Current Word Count
 - **Essential Preface**: 2,500 words
 - **Essential Topic 1**: ~8,000 words
-- **Essential Topic 2**: ~1,800 words (1/5 sections)
+- **Essential Topic 2**: ~3,800 words (2/5 sections)
 - **Deep Dive Preface**: 5,000 words
 - **Deep Dive Topic 1**: ~22,500 words
-- **Deep Dive Topic 2**: ~4,200 words (1/5 sections)
-- **Total Written**: ~44,000 words (~16% of target)
+- **Deep Dive Topic 2**: ~9,000 words (2/5 sections)
+- **Total Written**: ~50,800 words (~18.5% of target)
 
 ---
 
 ## 🎯 Next Session Plan
 
-### Session 5: Topic 2 - Database Design (Section 2.2)
+### Session 6: Topic 2 - Database Design (Section 2.3)
 
-**Goal:** Write Section 2.2 - Schema Design Principles (Essential + Deep Dive)
+**Goal:** Write Section 2.3 - Snowflake ID Generation (Essential + Deep Dive)
 
 **Source Materials:**
-- `/packages/database/prisma/schema.prisma` (complete schema)
-- Database models: User, Link, Collection, RefreshToken, etc.
-- Index strategies and relation designs
-- Naming conventions
+- `/docs/decisions/002-snowflake-ids.md` (ADR)
+- `/apps/api/src/infrastructure/id-generator/snowflake.service.ts`
+- `/apps/api/src/infrastructure/id-generator/snowflake.service.spec.ts` (436 lines)
+- Snowflake ID algorithm implementation
 
 **Key Topics:**
-- Problem: Designing scalable database schema
-- Solution: Relations, indexes, constraints, soft deletes
-- Implementation: Naming conventions (@map), composite indexes, foreign keys
-- Mistakes: Missing indexes, poor relation design, over-normalization
-- Lessons: Index strategy for queries, cascade deletes, optimistic locking
+- Problem: Distributed ID generation (UUID vs auto-increment vs Snowflake)
+- Solution: Twitter's Snowflake algorithm (64-bit: timestamp + region + worker + sequence)
+- Implementation: Bit layout, time component, region/worker IDs, sequence handling
+- Mistakes: Clock drift issues, sequence overflow, region/worker collisions
+- Lessons: Time-sortable IDs, coordination-free generation, debugging
 
 **Estimated Word Count:**
-- Essential: ~1.5-2k words
-- Deep Dive: ~3.5-4k words
+- Essential: ~1.8-2k words
+- Deep Dive: ~4-5k words
 
-**Time Estimate**: 1.5-2 hours
+**Time Estimate**: 2 hours
 
 ---
 

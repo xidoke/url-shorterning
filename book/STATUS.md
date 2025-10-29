@@ -1,8 +1,8 @@
 # Book Status - Quick View
 
 **Last Updated**: 2025-10-29
-**Current Status**: Topic 2 IN PROGRESS 🚧 (1/5 sections)
-**Next Section**: Section 2.2 - Schema Design Principles
+**Current Status**: Topic 2 IN PROGRESS 🚧 (2/5 sections)
+**Next Section**: Section 2.3 - Snowflake ID Generation
 **Writing Approach**: Section-by-section (reorganized from chapter-based)
 
 ---
@@ -54,28 +54,30 @@ book/
 ## 🚧 Topic 2: Database Design (IN PROGRESS)
 
 **Target**: Complete 5 sections
-**Status**: 1/5 sections complete (20%)
+**Status**: 2/5 sections complete (40%)
 **Completed**: 2025-10-29
 
 **Sections**:
 - [x] Section 2.1: Choosing Prisma ORM (Essential 1.8k + Deep Dive 4.2k) ✅
-- [ ] Section 2.2: Schema Design Principles (Essential + Deep Dive)
+- [x] Section 2.2: Schema Design Principles (Essential 2k + Deep Dive 4.8k) ✅
 - [ ] Section 2.3: Snowflake ID Generation (Essential + Deep Dive)
 - [ ] Section 2.4: Base62 Encoding (Essential + Deep Dive)
 - [ ] Section 2.5: Migration Strategy (Essential + Deep Dive)
 
-**Total Words**: ~6,000 words (1/5 sections)
-- Essential: ~1,800 words
-- Deep Dive: ~4,200 words
+**Total Words**: ~12,800 words (2/5 sections)
+- Essential: ~3,800 words
+- Deep Dive: ~9,000 words
 
 **Files Created**:
 ```
 book/
 ├── essential/part-01-foundation/02-database-design/
-│   └── 01-choosing-prisma.md        ✅ 1.8k words
+│   ├── 01-choosing-prisma.md        ✅ 1.8k words
+│   └── 02-schema-design.md          ✅ 2k words
 │
 └── deep-dive/part-01-foundation/02-database-design/
-    └── 01-choosing-prisma.md        ✅ 4.2k words
+    ├── 01-choosing-prisma.md        ✅ 4.2k words
+    └── 02-schema-design.md          ✅ 4.8k words
 ```
 
 ---
@@ -83,38 +85,38 @@ book/
 ## 📊 Overall Progress
 
 ```
-Sections:     5/60+ complete (8.3%)
-Topics:       Topic 1 ✅ | Topic 2 20% 🚧
-Total Words:  ~44,000 / ~275,000 (16%)
+Sections:     6/60+ complete (10%)
+Topics:       Topic 1 ✅ | Topic 2 40% 🚧
+Total Words:  ~50,800 / ~275,000 (18.5%)
 ```
 
 **Progress Breakdown**:
 - Preface: ✅ 7,500 words
 - Topic 1 (Repository): ✅ 30,500 words (4/4 sections)
-- Topic 2 (Database): 🚧 6,000 words (1/5 sections)
-- Remaining: ~231,000 words
+- Topic 2 (Database): 🚧 12,800 words (2/5 sections)
+- Remaining: ~224,200 words
 
 ---
 
 ## ⏭️ Next Session
 
-**What to Write**: Section 2.2 - Schema Design Principles
+**What to Write**: Section 2.3 - Snowflake ID Generation
 
 **Source Materials**:
-- `/packages/database/prisma/schema.prisma` (complete schema)
-- User, Link, Collection, RefreshToken models
-- Index strategies and foreign key designs
-- Naming conventions (@map)
+- `/docs/decisions/002-snowflake-ids.md` (ADR)
+- `/apps/api/src/infrastructure/id-generator/snowflake.service.ts`
+- `/apps/api/src/infrastructure/id-generator/snowflake.service.spec.ts` (436 lines)
+- Snowflake ID algorithm implementation
 
 **Key Topics**:
-- Problem: Designing scalable database schema for 100K QPS
-- Solution: Strategic indexes, relations, constraints, soft deletes
-- Implementation: Naming conventions, composite indexes, cascade rules
-- Mistakes: Missing indexes, poor relation design, over-normalization
-- Lessons: Index strategy for common queries, optimistic locking
+- Problem: Distributed ID generation (UUID vs auto-increment vs Snowflake)
+- Solution: Twitter's Snowflake algorithm (64-bit: timestamp + region + worker + sequence)
+- Implementation: Bit layout, time component, region/worker IDs, sequence handling
+- Mistakes: Clock drift issues, sequence overflow, region/worker collisions
+- Lessons: Time-sortable IDs, coordination-free generation, debugging
 
-**Estimated Time**: 1.5-2 hours
-**Target Word Count**: Essential ~1.5-2k, Deep Dive ~3.5-4k
+**Estimated Time**: 2 hours
+**Target Word Count**: Essential ~1.8-2k, Deep Dive ~4-5k
 
 ---
 
