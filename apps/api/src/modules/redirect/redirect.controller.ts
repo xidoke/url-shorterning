@@ -1,12 +1,21 @@
 import { Controller, Get, Param, Req, Res } from "@nestjs/common";
+import {
+	ApiTags,
+	ApiOperation,
+	ApiParam,
+	ApiResponse,
+	ApiNotFoundResponse,
+} from "@nestjs/swagger";
 import { Public } from "@xidoke/auth";
 import type { Request, Response } from "express";
 import { RedirectService } from "./redirect.service";
+import { ErrorResponse } from "../../infrastructure/api-docs/types/response-types";
 
 /**
  * Redirect Controller
  * Handles short URL redirects (performance critical)
  */
+@ApiTags("Redirect")
 @Controller()
 export class RedirectController {
 	constructor(private readonly redirectService: RedirectService) {}
@@ -18,6 +27,34 @@ export class RedirectController {
 	 */
 	@Get(":shortCode")
 	@Public()
+	@ApiOperation({
+		summary: "Redirect to long URL (public endpoint)",
+		description:
+			"Redirects a short code to its original long URL using HTTP 302 (temporary redirect). This is the highest-traffic endpoint and is optimized for <20ms p50 latency using multi-tier caching (L1: in-memory, L2: Redis, L3: PostgreSQL). Click tracking is performed asynchronously. No authentication required.",
+	})
+	@ApiParam({
+		name: "shortCode",
+		type: String,
+		description: "The short code to redirect (alphanumeric, 6-10 characters)",
+		example: "abc123",
+	})
+	@ApiResponse({
+		status: 302,
+		description: "Redirect to long URL",
+		headers: {
+			Location: {
+				description: "The original long URL to redirect to",
+				schema: {
+					type: "string",
+					example: "https://www.example.com/very/long/url/path",
+				},
+			},
+		},
+	})
+	@ApiNotFoundResponse({
+		description: "Short code not found, link expired, or link is disabled",
+		type: ErrorResponse,
+	})
 	async redirect(
 		@Param("shortCode") shortCode: string,
 		@Req() req: Request,
