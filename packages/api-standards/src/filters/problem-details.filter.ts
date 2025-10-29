@@ -53,6 +53,14 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 		// Log error for monitoring
 		this.logError(exception, errorResponse, request);
 
+		// Add WWW-Authenticate header for 401 Unauthorized responses (RFC 7235/RFC 6750)
+		if (errorResponse.status === HttpStatus.UNAUTHORIZED) {
+			const errorParam = this.getWwwAuthenticateError(errorResponse.code);
+			const base = 'Bearer realm="URL Shortener API"';
+			const value = errorParam ? `${base}, error="${errorParam}"` : base;
+			response.setHeader("WWW-Authenticate", value);
+		}
+
 		// Send RFC 9457 compliant response
 		response
 			.status(errorResponse.status)
@@ -279,6 +287,24 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 				return "system.service_unavailable";
 			default:
 				return "validation.failed";
+		}
+	}
+
+	/**
+	 * Map internal error codes to RFC 6750 WWW-Authenticate error values
+	 */
+	private getWwwAuthenticateError(errorCode: string): string | null {
+		switch (errorCode) {
+			case "auth.token_invalid":
+			case "auth.token_expired":
+				return "invalid_token";
+			case "auth.insufficient_permissions":
+				return "insufficient_scope";
+			case "auth.unauthorized":
+			case "auth.invalid_credentials":
+				return null;
+			default:
+				return null;
 		}
 	}
 

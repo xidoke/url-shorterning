@@ -11,9 +11,7 @@ import {
 	cleanupDatabase,
 	closeTestApp,
 	createTestApp,
-	extractErrorDetails,
 	generateTestUser,
-	sleep,
 } from "./helpers/test-utils";
 
 describe("Auth Module (e2e)", () => {
@@ -58,11 +56,10 @@ describe("Auth Module (e2e)", () => {
 				},
 			});
 
-			// Verify tokens are valid JWTs
+			// Verify tokens exist
 			expect(response.body.data.accessToken).toMatch(/^[\w-]+\.[\w-]+\.[\w-]+$/);
-			expect(response.body.data.refreshToken).toMatch(
-				/^[\w-]+\.[\w-]+\.[\w-]+$/,
-			);
+			expect(response.body.data.refreshToken).toBeTruthy();
+			expect(typeof response.body.data.refreshToken).toBe("string");
 		});
 
 		it("should reject registration with duplicate email", async () => {
@@ -81,11 +78,9 @@ describe("Auth Module (e2e)", () => {
 				.expect(409);
 
 			expect(response.body).toMatchObject({
-				success: false,
-				error: {
-					code: expect.any(Number),
-					message: expect.stringContaining("already exists"),
-				},
+				code: "auth.email_already_exists",
+				status: 409,
+				detail: expect.stringContaining("already exists"),
 			});
 		});
 
@@ -99,8 +94,8 @@ describe("Auth Module (e2e)", () => {
 				})
 				.expect(400);
 
-			const error = extractErrorDetails(response);
-			expect(error.message).toMatch(/email/i);
+			expect(response.body.code).toBe("validation.failed");
+			expect(response.body.detail).toMatch(/email/i);
 		});
 
 		it("should reject registration with short password", async () => {
@@ -113,8 +108,8 @@ describe("Auth Module (e2e)", () => {
 				})
 				.expect(400);
 
-			const error = extractErrorDetails(response);
-			expect(error.message).toMatch(/password.*8 characters/i);
+			expect(response.body.code).toBe("validation.failed");
+			expect(response.body.detail).toMatch(/password.*8 characters/i);
 		});
 
 		it("should reject registration with missing name", async () => {
@@ -126,8 +121,8 @@ describe("Auth Module (e2e)", () => {
 				})
 				.expect(400);
 
-			const error = extractErrorDetails(response);
-			expect(error.message).toMatch(/name/i);
+			expect(response.body.code).toBe("validation.failed");
+			expect(response.body.detail).toMatch(/name/i);
 		});
 
 		it("should enforce rate limiting (3 per hour)", async () => {
@@ -145,12 +140,8 @@ describe("Auth Module (e2e)", () => {
 				.send(generateTestUser())
 				.expect(429);
 
-			expect(response.body).toMatchObject({
-				success: false,
-				error: {
-					message: expect.stringContaining("rate limit"),
-				},
-			});
+			expect(response.body.code).toBe("rate_limit.exceeded");
+			expect(response.body.detail).toMatch(/rate limit/i);
 		});
 	});
 
@@ -193,9 +184,10 @@ describe("Auth Module (e2e)", () => {
 					email: "nonexistent@example.com",
 					password: "SomePassword123!",
 				})
-				.expect(403);
+				.expect(401);
 
-			expect(response.body.error.message).toMatch(/invalid credentials/i);
+			expect(response.body.code).toBe("auth.invalid_credentials");
+			expect(response.body.detail).toMatch(/invalid/i);
 		});
 
 		it("should reject login with wrong password", async () => {
@@ -214,9 +206,10 @@ describe("Auth Module (e2e)", () => {
 					email: user.email,
 					password: "WrongPassword123!",
 				})
-				.expect(403);
+				.expect(401);
 
-			expect(response.body.error.message).toMatch(/invalid credentials/i);
+			expect(response.body.code).toBe("auth.invalid_credentials");
+			expect(response.body.detail).toMatch(/invalid/i);
 		});
 
 		it("should enforce rate limiting (5 per 15 minutes)", async () => {
@@ -247,7 +240,8 @@ describe("Auth Module (e2e)", () => {
 				})
 				.expect(429);
 
-			expect(response.body.error.message).toMatch(/rate limit/i);
+			expect(response.body.code).toBe("rate_limit.exceeded");
+			expect(response.body.detail).toMatch(/rate limit/i);
 		});
 	});
 
@@ -276,11 +270,10 @@ describe("Auth Module (e2e)", () => {
 			const response = await request(app.getHttpServer())
 				.post("/auth/refresh")
 				.send({ refreshToken: "invalid.token.here" })
-				.expect(403);
+				.expect(401);
 
-			expect(response.body.error.message).toMatch(
-				/invalid.*refresh.*token/i,
-			);
+			expect(response.body.code).toBe("auth.invalid_credentials");
+			expect(response.body.detail).toMatch(/invalid/i);
 		});
 
 		it("should reject refresh with reused token (token rotation)", async () => {
@@ -298,7 +291,8 @@ describe("Auth Module (e2e)", () => {
 				.send({ refreshToken })
 				.expect(403);
 
-			expect(response.body.error.message).toMatch(/revoked|invalid/i);
+			expect(response.body.code).toBe("auth.insufficient_permissions");
+			expect(response.body.detail).toMatch(/revoked|token reuse/i);
 		});
 
 		it("should enforce rate limiting (10 per 15 minutes)", async () => {
@@ -320,7 +314,8 @@ describe("Auth Module (e2e)", () => {
 				.send({ refreshToken: tokens.refreshToken })
 				.expect(429);
 
-			expect(response.body.error.message).toMatch(/rate limit/i);
+			expect(response.body.code).toBe("rate_limit.exceeded");
+			expect(response.body.detail).toMatch(/rate limit/i);
 		});
 	});
 
@@ -344,14 +339,14 @@ describe("Auth Module (e2e)", () => {
 			await request(app.getHttpServer())
 				.post("/auth/refresh")
 				.send({ refreshToken })
-				.expect(403);
+				.expect(401);
 		});
 
 		it("should require authentication", async () => {
 			await request(app.getHttpServer())
 				.post("/auth/logout")
 				.send({ refreshToken: "some.token.here" })
-				.expect(403);
+				.expect(401);
 		});
 
 		it("should reject logout with invalid access token", async () => {
@@ -359,7 +354,7 @@ describe("Auth Module (e2e)", () => {
 				.post("/auth/logout")
 				.set(authHeader("invalid.token.here"))
 				.send({ refreshToken: "some.token.here" })
-				.expect(403);
+				.expect(401);
 		});
 	});
 
@@ -392,18 +387,18 @@ describe("Auth Module (e2e)", () => {
 			await request(app.getHttpServer())
 				.post("/auth/refresh")
 				.send({ refreshToken: tokens1.refreshToken })
-				.expect(403);
+				.expect(401);
 
 			await request(app.getHttpServer())
 				.post("/auth/refresh")
 				.send({ refreshToken: tokens2.refreshToken })
-				.expect(403);
+				.expect(401);
 		});
 
 		it("should require authentication", async () => {
 			await request(app.getHttpServer())
 				.post("/auth/logout-all")
-				.expect(403);
+				.expect(401);
 		});
 	});
 

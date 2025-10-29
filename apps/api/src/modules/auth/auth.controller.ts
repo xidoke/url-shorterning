@@ -1,36 +1,37 @@
 import {
-	Controller,
-	Post,
 	Body,
-	UseGuards,
+	Controller,
 	Headers,
-	Ip,
 	HttpCode,
 	HttpStatus,
+	Ip,
+	Post,
+	UseGuards,
 } from "@nestjs/common";
 import {
-	ApiTags,
-	ApiOperation,
-	ApiBearerAuth,
-	ApiCreatedResponse,
-	ApiOkResponse,
 	ApiBadRequestResponse,
-	ApiUnauthorizedResponse,
+	ApiBearerAuth,
+	ApiConflictResponse,
+	ApiCreatedResponse,
 	ApiForbiddenResponse,
-	ApiTooManyRequestsResponse,
 	ApiHeader,
+	ApiOkResponse,
+	ApiOperation,
+	ApiTags,
+	ApiTooManyRequestsResponse,
+	ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-import { AuthService } from "./auth.service";
-import { RegisterDto } from "./dto/register.dto";
-import { LoginDto } from "./dto/login.dto";
-import { RefreshTokenDto } from "./dto/refresh-token.dto";
-import { Public, AuthGuard, CurrentUser } from "@xidoke/auth";
-import { RateLimit } from "@xidoke/rate-limit";
 import { ResponseBuilder } from "@xidoke/api-standards";
+import { AuthGuard, CurrentUser, Public } from "@xidoke/auth";
+import { RateLimit } from "@xidoke/rate-limit";
 import {
 	AuthResponse,
 	ErrorResponse,
 } from "../../infrastructure/api-docs/types/response-types";
+import { AuthService } from "./auth.service";
+import { LoginDto } from "./dto/login.dto";
+import { RefreshTokenDto } from "./dto/refresh-token.dto";
+import { RegisterDto } from "./dto/register.dto";
 
 /**
  * Authentication Controller
@@ -66,7 +67,12 @@ export class AuthController {
 		type: AuthResponse,
 	})
 	@ApiBadRequestResponse({
-		description: "Validation failed or email already exists",
+		description:
+			"Validation failed (invalid email format, weak password, etc.)",
+		type: ErrorResponse,
+	})
+	@ApiConflictResponse({
+		description: "Email already exists",
 		type: ErrorResponse,
 	})
 	@ApiTooManyRequestsResponse({

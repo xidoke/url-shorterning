@@ -27,8 +27,10 @@ export class AppException extends HttpException {
 		const definition = getErrorDefinition(errorCode);
 
 		// Determine message and status
-		const finalMessage = message || definition?.defaultMessage || "An error occurred";
-		const finalStatus = statusCode || definition?.status || HttpStatus.BAD_REQUEST;
+		const finalMessage =
+			message || definition?.defaultMessage || "An error occurred";
+		const finalStatus =
+			statusCode || definition?.status || HttpStatus.BAD_REQUEST;
 
 		super(
 			{
@@ -120,6 +122,20 @@ export class UnauthorizedException extends AppException {
 export class InsufficientPermissionsException extends AppException {
 	constructor(message?: string, context?: Record<string, any>) {
 		super("auth.insufficient_permissions", message, context);
+	}
+}
+
+/**
+ * Email already exists exception
+ *
+ * Use when user tries to register with an email that already exists.
+ */
+export class EmailAlreadyExistsException extends AppException {
+	constructor(email?: string, context?: Record<string, any>) {
+		super("auth.email_already_exists", undefined, {
+			...context,
+			email,
+		});
 	}
 }
 
@@ -320,7 +336,11 @@ export class LinkDisabledException extends AppException {
  * Use when user doesn't own the resource.
  */
 export class OwnershipRequiredException extends AppException {
-	constructor(resourceType: string, resourceId: string, context?: Record<string, any>) {
+	constructor(
+		resourceType: string,
+		resourceId: string,
+		context?: Record<string, any>,
+	) {
 		super("business.ownership_required", undefined, {
 			...context,
 			resource_type: resourceType,
