@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A production-ready URL shortener service built as a Turborepo monorepo with NestJS, targeting 100K QPS with <20ms p50 latency. Currently in **Sprint 2** focusing on authentication, authorization, and security infrastructure.
+A production-ready URL shortener service built as a Turborepo monorepo with NestJS, targeting 100K QPS with <20ms p50 latency. Currently in **Sprint 3** (70% complete - authentication & refresh tokens implemented, API keys pending) transitioning to **Sprint 4** planning.
 
 ## MCP Context7 Integration
 
@@ -268,18 +268,27 @@ When working with workspace packages (`packages/auth/`, `packages/rate-limit/`, 
 
 ## Current Sprint Context
 
-**Sprint 2: Authentication & Security** (see `docs/planning/current-sprint.md`)
+**Sprint 3: Authentication & User Management** - 70% Complete (see `docs/planning/sprint-3-completion.md`)
 
-Focus areas:
-1. JWT-based authentication with Passport.js
-2. Role-based access control (RBAC) using decorators
-3. Rate limiting per user tier (Redis-backed)
-4. Standardized API responses and error codes
+**Status**: Phase 1-2 ✅ Complete, Phase 3 ⏳ Pending
+
+**Completed (Sprint 3)**:
+1. ✅ JWT-based authentication with Passport.js
+2. ✅ Refresh token rotation with security
+3. ✅ Password hashing and validation
+4. ✅ Authentication endpoints (register, login, refresh, logout)
+
+**Pending (Sprint 3 → Sprint 4)**:
+- ⏳ API Key system (Stripe-style)
+- 📋 Role-based access control (RBAC) with decorators
+- 📋 Rate limiting per user tier (Redis-backed)
+- ✅ Standardized API responses and error codes (Complete)
 
 **Important Sprint Files:**
-- `packages/auth/` - Authentication package (in progress)
-- `packages/rate-limit/` - Rate limiting package (in progress)
-- `packages/api-standards/` - API standardization (in progress)
+- `packages/auth/` - Authentication package ✅ Complete
+- `apps/api/src/modules/auth/` - Auth module ✅ Complete
+- `packages/rate-limit/` - Rate limiting package (ready, not integrated)
+- `packages/api-standards/` - API standardization ✅ Complete
 
 ## Development Guidelines
 
@@ -331,7 +340,7 @@ Copy `.env.example` to `.env` and configure:
 - `DATABASE_URL` - PostgreSQL connection string
 - `REGION_ID` / `WORKER_ID` - Snowflake ID generation
 - `REDIS_HOST` / `REDIS_PORT` - Redis cache (optional, falls back to local cache)
-- `JWT_SECRET` - JWT signing key (Sprint 2)
+- `JWT_SECRET` - JWT signing key (required for authentication)
 
 ### Code Quality Tools
 

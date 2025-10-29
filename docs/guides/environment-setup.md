@@ -97,14 +97,14 @@ WORKER_ID=0   # 0-1023 (instance ID)
 CORS_ORIGIN=*  # Allowed origins (use specific domains in production)
 ```
 
-### JWT (Sprint 2)
+### JWT (Sprint 3 - Implemented ✅)
 
 ```bash
 JWT_SECRET=your-secret-key-here  # Strong random string
-JWT_EXPIRES_IN=7d                # Token expiration
+JWT_EXPIRES_IN=15m               # Access token expiration
 ```
 
-### Redis (Sprint 2)
+### Redis (Sprint 4 - Planned)
 
 ```bash
 REDIS_HOST=localhost
