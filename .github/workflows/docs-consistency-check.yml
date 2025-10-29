@@ -1,0 +1,51 @@
+name: Documentation Consistency Check
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'docs/**'
+      - 'CLAUDE.md'
+      - 'README.md'
+      - '.github/workflows/docs-consistency-check.yml'
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'CLAUDE.md'
+      - 'README.md'
+      - '.github/workflows/docs-consistency-check.yml'
+
+jobs:
+  docs-check:
+    runs-on: ubuntu-latest
+    name: Check Documentation Consistency
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Full history for git log analysis
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run docs-consistency-checker agent
+        id: docs-check
+        run: |
+          echo "::group::docs-consistency-checker output"
+          node scripts/agents/docs-consistency-checker/index.js --verbose
+          echo "::endgroup::"
+        continue-on-error: true
+
+      - name: Check result
+        if: steps.docs-check.outcome == 'failure'
+        run: |
+          echo "::error::Documentation consistency check failed. Please fix the errors above."
+          exit 1
+
+      - name: Success message
+        if: steps.docs-check.outcome == 'success'
+        run: |
+          echo "::notice::Documentation consistency check passed! ✅"
