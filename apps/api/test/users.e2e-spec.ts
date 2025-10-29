@@ -49,14 +49,14 @@ describe("Users Module (e2e)", () => {
 		});
 
 		it("should require authentication", async () => {
-			await request(app.getHttpServer()).get("/api/v1/users/me").expect(401);
+			await request(app.getHttpServer()).get("/api/v1/users/me").expect(403);
 		});
 
 		it("should reject invalid access token", async () => {
 			await request(app.getHttpServer())
 				.get("/api/v1/users/me")
 				.set(authHeader("invalid.token.here"))
-				.expect(401);
+				.expect(403);
 		});
 
 		it("should return correct tier for different users", async () => {

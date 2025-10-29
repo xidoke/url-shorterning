@@ -35,6 +35,7 @@ describe('LinksRepository', () => {
       link: {
         create: jest.fn() as any,
         findUnique: jest.fn() as any,
+        findFirst: jest.fn() as any,
         findMany: jest.fn() as any,
         count: jest.fn() as any,
         update: jest.fn() as any,
@@ -172,6 +173,17 @@ describe('LinksRepository', () => {
       expect(result).toBeNull();
     });
 
+    it('should return null when link is soft-deleted', async () => {
+      prisma.link.findUnique.mockResolvedValue({
+        ...mockLink,
+        deletedAt: new Date(),
+      });
+
+      const result = await repository.findById(BigInt('12345'));
+
+      expect(result).toBeNull();
+    });
+
     it('should handle large IDs', async () => {
       const largeId = BigInt('9007199254740991');
       prisma.link.findUnique.mockResolvedValue({
@@ -219,6 +231,17 @@ describe('LinksRepository', () => {
       expect(result).toBeNull();
     });
 
+    it('should return null when link is soft-deleted', async () => {
+      prisma.link.findUnique.mockResolvedValue({
+        ...mockLink,
+        deletedAt: new Date(),
+      });
+
+      const result = await repository.findByShortCode('abc123');
+
+      expect(result).toBeNull();
+    });
+
     it('should handle different short code formats', async () => {
       const testCases = ['abc123', '0000000', 'ZZZzzzz', 'a1B2c3D'];
 
@@ -259,7 +282,7 @@ describe('LinksRepository', () => {
       expect(prisma.link.findMany).toHaveBeenCalledWith({
         where: {
           userId: BigInt('67890'),
-          status: { not: 'DELETED' },
+          deletedAt: null,
         },
         orderBy: { createdAt: 'desc' },
         skip: 0,
@@ -269,7 +292,7 @@ describe('LinksRepository', () => {
       expect(prisma.link.count).toHaveBeenCalledWith({
         where: {
           userId: BigInt('67890'),
-          status: { not: 'DELETED' },
+          deletedAt: null,
         },
       });
     });
@@ -321,7 +344,7 @@ describe('LinksRepository', () => {
       expect(prisma.link.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({
-            status: { not: 'DELETED' },
+            deletedAt: null,
           }),
         })
       );
