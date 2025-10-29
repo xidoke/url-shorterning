@@ -34,8 +34,11 @@ export class LinksRepository {
 	 * Find link by ID
 	 */
 	async findById(id: bigint): Promise<LinkEntity | null> {
-		const link = await this.prisma.link.findUnique({
-			where: { id },
+		const link = await this.prisma.link.findFirst({
+			where: {
+				id,
+				deletedAt: null, // Filter out soft-deleted links
+			},
 		});
 
 		return link ? new LinkEntity(link) : null;
@@ -45,8 +48,11 @@ export class LinksRepository {
 	 * Find link by short code
 	 */
 	async findByShortCode(shortCode: string): Promise<LinkEntity | null> {
-		const link = await this.prisma.link.findUnique({
-			where: { shortCode },
+		const link = await this.prisma.link.findFirst({
+			where: {
+				shortCode,
+				deletedAt: null, // Filter out soft-deleted links
+			},
 		});
 
 		return link ? new LinkEntity(link) : null;
@@ -64,7 +70,7 @@ export class LinksRepository {
 			this.prisma.link.findMany({
 				where: {
 					userId,
-					status: { not: "DELETED" },
+					deletedAt: null, // Filter out soft-deleted links
 				},
 				orderBy: { createdAt: "desc" },
 				skip: (page - 1) * pageSize,
@@ -73,7 +79,7 @@ export class LinksRepository {
 			this.prisma.link.count({
 				where: {
 					userId,
-					status: { not: "DELETED" },
+					deletedAt: null, // Filter out soft-deleted links
 				},
 			}),
 		]);

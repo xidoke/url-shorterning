@@ -36,7 +36,7 @@ export class AuthController {
 	 * }
 	 */
 	@Public()
-	@RateLimit({ limit: 3, window: 3600 }) // 3 registrations per hour per IP
+	@RateLimit({ limit: 3, windowMs: 3600000 }) // 3 registrations per hour per IP
 	@Post("register")
 	@HttpCode(HttpStatus.CREATED)
 	async register(
@@ -45,9 +45,7 @@ export class AuthController {
 		@Ip() ipAddress: string,
 	) {
 		const result = await this.authService.register(dto, userAgent, ipAddress);
-		return ResponseBuilder.success(result, {
-			message: "Account created successfully",
-		});
+		return ResponseBuilder.success(result);
 	}
 
 	/**
@@ -61,7 +59,7 @@ export class AuthController {
 	 * }
 	 */
 	@Public()
-	@RateLimit({ limit: 5, window: 900 }) // 5 login attempts per 15 minutes
+	@RateLimit({ limit: 5, windowMs: 900000 }) // 5 login attempts per 15 minutes
 	@Post("login")
 	@HttpCode(HttpStatus.OK)
 	async login(
@@ -70,9 +68,7 @@ export class AuthController {
 		@Ip() ipAddress: string,
 	) {
 		const result = await this.authService.login(dto, userAgent, ipAddress);
-		return ResponseBuilder.success(result, {
-			message: "Login successful",
-		});
+		return ResponseBuilder.success(result);
 	}
 
 	/**
@@ -90,7 +86,7 @@ export class AuthController {
 	 * }
 	 */
 	@Public()
-	@RateLimit({ limit: 10, window: 900 }) // 10 refreshes per 15 minutes
+	@RateLimit({ limit: 10, windowMs: 900000 }) // 10 refreshes per 15 minutes
 	@Post("refresh")
 	@HttpCode(HttpStatus.OK)
 	async refresh(
@@ -103,9 +99,7 @@ export class AuthController {
 			userAgent,
 			ipAddress,
 		);
-		return ResponseBuilder.success(result, {
-			message: "Token refreshed successfully",
-		});
+		return ResponseBuilder.success(result);
 	}
 
 	/**
@@ -124,9 +118,7 @@ export class AuthController {
 	@HttpCode(HttpStatus.OK)
 	async logout(@Body() dto: RefreshTokenDto) {
 		await this.authService.logout(dto.refreshToken);
-		return ResponseBuilder.success(null, {
-			message: "Logged out successfully",
-		});
+		return ResponseBuilder.success(null);
 	}
 
 	/**
@@ -141,8 +133,6 @@ export class AuthController {
 	@HttpCode(HttpStatus.OK)
 	async logoutAll(@CurrentUser() user: { id: bigint }) {
 		await this.authService.logoutAll(user.id);
-		return ResponseBuilder.success(null, {
-			message: "Logged out from all devices",
-		});
+		return ResponseBuilder.success(null);
 	}
 }

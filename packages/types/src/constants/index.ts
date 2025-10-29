@@ -2,8 +2,6 @@
  * Shared constants
  */
 
-export * from "./errors.constants";
-
 // Rate limiting constants
 export const RATE_LIMITS = {
 	FREE: {

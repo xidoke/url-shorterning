@@ -2,13 +2,11 @@
  * Problem Details Exception Filter (RFC 9457)
  *
  * Global exception filter that converts all exceptions to RFC 9457 Problem Details format.
- * Replaces the legacy HttpExceptionFilter with modern error handling.
  *
  * Features:
  * - RFC 9457 compliant responses
  * - Stripe-style request ID tracking
- * - Backwards compatibility with numeric ErrorCode enum
- * - Automatic error code mapping
+ * - Automatic error code mapping from HTTP status
  * - Support for validation errors from class-validator
  *
  * @see https://www.rfc-editor.org/rfc/rfc9457.html
@@ -24,53 +22,8 @@ import {
 } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { AppException } from "../errors/custom-exceptions";
-import { ErrorCode } from "../errors/error-codes";
 import { getErrorDefinition } from "../errors/error-registry";
 import { ErrorResponse } from "../errors/error-response";
-
-/**
- * Mapping from numeric ErrorCode enum to namespaced string codes
- *
- * This provides backwards compatibility during migration.
- * Once all code is migrated to use string codes, this can be removed.
- */
-const ERROR_CODE_MIGRATION_MAP: Record<number, string> = {
-	// Authentication errors (1xxx)
-	[ErrorCode.INVALID_CREDENTIALS]: "auth.invalid_credentials",
-	[ErrorCode.TOKEN_EXPIRED]: "auth.token_expired",
-	[ErrorCode.TOKEN_INVALID]: "auth.token_invalid",
-	[ErrorCode.UNAUTHORIZED]: "auth.unauthorized",
-	[ErrorCode.INSUFFICIENT_PERMISSIONS]: "auth.insufficient_permissions",
-
-	// Rate limiting errors (2xxx)
-	[ErrorCode.RATE_LIMIT_EXCEEDED]: "rate_limit.exceeded",
-
-	// Validation errors (3xxx)
-	[ErrorCode.VALIDATION_FAILED]: "validation.failed",
-	[ErrorCode.INVALID_URL]: "validation.invalid_url",
-	[ErrorCode.INVALID_SHORT_CODE]: "validation.invalid_short_code",
-	[ErrorCode.CUSTOM_ALIAS_TAKEN]: "validation.custom_alias_taken",
-
-	// Resource errors (4xxx)
-	[ErrorCode.RESOURCE_NOT_FOUND]: "resource.not_found",
-	[ErrorCode.LINK_NOT_FOUND]: "resource.link_not_found",
-	[ErrorCode.USER_NOT_FOUND]: "resource.user_not_found",
-	[ErrorCode.COLLECTION_NOT_FOUND]: "resource.collection_not_found",
-	[ErrorCode.RESOURCE_ALREADY_EXISTS]: "resource.already_exists",
-
-	// Business logic errors (5xxx)
-	[ErrorCode.LINK_EXPIRED]: "business.link_expired",
-	[ErrorCode.LINK_DISABLED]: "business.link_disabled",
-	[ErrorCode.OWNERSHIP_REQUIRED]: "business.ownership_required",
-	[ErrorCode.TIER_LIMIT_EXCEEDED]: "business.tier_limit_exceeded",
-	[ErrorCode.FEATURE_NOT_AVAILABLE]: "business.feature_not_available",
-
-	// System errors (9xxx)
-	[ErrorCode.INTERNAL_ERROR]: "system.internal_error",
-	[ErrorCode.DATABASE_ERROR]: "system.database_error",
-	[ErrorCode.CACHE_ERROR]: "system.cache_error",
-	[ErrorCode.SERVICE_UNAVAILABLE]: "system.service_unavailable",
-};
 
 /**
  * Problem Details Exception Filter
@@ -132,9 +85,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 	/**
 	 * Handle AppException
 	 *
-	 * AppException may contain:
-	 * - Numeric error code (legacy, from ErrorCode enum)
-	 * - String error code (new, namespaced)
+	 * AppException contains namespaced string error codes (e.g., 'auth.invalid_credentials')
 	 */
 	private handleAppException(
 		exception: AppException,
@@ -143,25 +94,13 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 	): ErrorResponse {
 		const errorCode = exception.getErrorCode();
 
-		// Determine if error code is numeric (legacy) or string (new)
-		let stringCode: string;
-
-		if (typeof errorCode === "number") {
-			// Legacy numeric code - map to string code
-			stringCode =
-				ERROR_CODE_MIGRATION_MAP[errorCode] || "system.internal_error";
-		} else {
-			// New string code
-			stringCode = errorCode;
-		}
-
 		// Get error definition from registry
-		const definition = getErrorDefinition(stringCode);
+		const definition = getErrorDefinition(errorCode);
 
 		if (!definition) {
 			// Error code not in registry - fall back to system.internal_error
 			this.logger.warn(
-				`Error code "${stringCode}" not found in registry. Falling back to system.internal_error`,
+				`Error code "${errorCode}" not found in registry. Falling back to system.internal_error`,
 			);
 			return this.createSystemError(instance, requestId, exception.message);
 		}

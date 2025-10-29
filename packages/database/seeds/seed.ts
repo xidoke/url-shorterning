@@ -3,6 +3,52 @@ import * as bcrypt from "bcrypt";
 
 const prisma = new PrismaClient();
 
+// Simple Snowflake ID generator for seeding
+// Format: [timestamp:41][region:3][worker:10][sequence:10]
+class SnowflakeIdGenerator {
+	private epoch = 1609459200000n; // 2021-01-01 00:00:00 UTC
+	private regionBits = 3n;
+	private workerBits = 10n;
+	private sequenceBits = 10n;
+
+	private regionId: bigint;
+	private workerId: bigint;
+	private sequence = 0n;
+	private lastTimestamp = 0n;
+
+	constructor(regionId = 0, workerId = 0) {
+		this.regionId = BigInt(regionId);
+		this.workerId = BigInt(workerId);
+	}
+
+	generateId(): bigint {
+		let timestamp = BigInt(Date.now()) - this.epoch;
+
+		if (timestamp === this.lastTimestamp) {
+			this.sequence = (this.sequence + 1n) & ((1n << this.sequenceBits) - 1n);
+			if (this.sequence === 0n) {
+				// Sequence overflow, wait for next millisecond
+				while (timestamp <= this.lastTimestamp) {
+					timestamp = BigInt(Date.now()) - this.epoch;
+				}
+			}
+		} else {
+			this.sequence = 0n;
+		}
+
+		this.lastTimestamp = timestamp;
+
+		return (
+			(timestamp << (this.regionBits + this.workerBits + this.sequenceBits)) |
+			(this.regionId << (this.workerBits + this.sequenceBits)) |
+			(this.workerId << this.sequenceBits) |
+			this.sequence
+		);
+	}
+}
+
+const idGenerator = new SnowflakeIdGenerator();
+
 /**
  * Database Seed Script
  * Creates test data for all user tiers with sample links and collections
@@ -26,7 +72,7 @@ async function main() {
 	// 1. FREE Tier User
 	const freeUser = await prisma.user.create({
 		data: {
-			id: 1n,
+			id: idGenerator.generateId(),
 			email: "free@example.com",
 			passwordHash,
 			name: "Free User",
@@ -34,12 +80,12 @@ async function main() {
 			emailVerified: true,
 		},
 	});
-	console.log(`✅ Created FREE tier user: ${freeUser.email}`);
+	console.log(`✅ Created FREE tier user: ${freeUser.email} (ID: ${freeUser.id})`);
 
 	// 2. PAID Tier User
 	const paidUser = await prisma.user.create({
 		data: {
-			id: 2n,
+			id: idGenerator.generateId(),
 			email: "paid@example.com",
 			passwordHash,
 			name: "Paid User",
@@ -47,12 +93,12 @@ async function main() {
 			emailVerified: true,
 		},
 	});
-	console.log(`✅ Created PAID tier user: ${paidUser.email}`);
+	console.log(`✅ Created PAID tier user: ${paidUser.email} (ID: ${paidUser.id})`);
 
 	// 3. ENTERPRISE Tier User
 	const enterpriseUser = await prisma.user.create({
 		data: {
-			id: 3n,
+			id: idGenerator.generateId(),
 			email: "enterprise@example.com",
 			passwordHash,
 			name: "Enterprise User",
@@ -60,13 +106,13 @@ async function main() {
 			emailVerified: true,
 		},
 	});
-	console.log(`✅ Created ENTERPRISE tier user: ${enterpriseUser.email}\n`);
+	console.log(`✅ Created ENTERPRISE tier user: ${enterpriseUser.email} (ID: ${enterpriseUser.id})\n`);
 
 	// Create sample links for FREE user
 	console.log("🔗 Creating links for FREE user...");
 	const freeLink1 = await prisma.link.create({
 		data: {
-			id: 1001n,
+			id: idGenerator.generateId(),
 			shortCode: "free001",
 			longUrl: "https://example.com/free-link-1",
 			title: "Free User Link 1",
@@ -79,7 +125,7 @@ async function main() {
 
 	const freeLink2 = await prisma.link.create({
 		data: {
-			id: 1002n,
+			id: idGenerator.generateId(),
 			shortCode: "free002",
 			longUrl: "https://example.com/free-link-2",
 			title: "Free User Link 2",
@@ -93,7 +139,7 @@ async function main() {
 	console.log("🔗 Creating collection and links for PAID user...");
 	const paidCollection = await prisma.collection.create({
 		data: {
-			id: 101n,
+			id: idGenerator.generateId(),
 			name: "Work Projects",
 			description: "Links related to work projects",
 			userId: paidUser.id,
@@ -103,7 +149,7 @@ async function main() {
 
 	const paidLink1 = await prisma.link.create({
 		data: {
-			id: 2001n,
+			id: idGenerator.generateId(),
 			shortCode: "paid001",
 			longUrl: "https://example.com/paid-link-1",
 			title: "Project Documentation",
@@ -118,7 +164,7 @@ async function main() {
 
 	const paidLink2 = await prisma.link.create({
 		data: {
-			id: 2002n,
+			id: idGenerator.generateId(),
 			shortCode: "paid002",
 			longUrl: "https://example.com/paid-link-2",
 			title: "Team Dashboard",
@@ -132,7 +178,7 @@ async function main() {
 
 	const paidLink3 = await prisma.link.create({
 		data: {
-			id: 2003n,
+			id: idGenerator.generateId(),
 			shortCode: "paid003",
 			longUrl: "https://example.com/paid-link-3",
 			title: "Standalone Link",
@@ -147,7 +193,7 @@ async function main() {
 	console.log("🔗 Creating collections and links for ENTERPRISE user...");
 	const enterpriseCollection1 = await prisma.collection.create({
 		data: {
-			id: 201n,
+			id: idGenerator.generateId(),
 			name: "Marketing Campaigns",
 			description: "All marketing campaign links",
 			userId: enterpriseUser.id,
@@ -159,7 +205,7 @@ async function main() {
 
 	const enterpriseCollection2 = await prisma.collection.create({
 		data: {
-			id: 202n,
+			id: idGenerator.generateId(),
 			name: "Partner Links",
 			description: "Shared with partners",
 			userId: enterpriseUser.id,
@@ -171,7 +217,7 @@ async function main() {
 
 	const enterpriseLink1 = await prisma.link.create({
 		data: {
-			id: 3001n,
+			id: idGenerator.generateId(),
 			shortCode: "ent001",
 			longUrl: "https://example.com/campaign-landing",
 			title: "Q1 Campaign Landing Page",
@@ -186,7 +232,7 @@ async function main() {
 
 	const enterpriseLink2 = await prisma.link.create({
 		data: {
-			id: 3002n,
+			id: idGenerator.generateId(),
 			shortCode: "ent002",
 			longUrl: "https://example.com/partner-portal",
 			title: "Partner Portal Access",
@@ -200,7 +246,7 @@ async function main() {
 
 	const enterpriseLink3 = await prisma.link.create({
 		data: {
-			id: 3003n,
+			id: idGenerator.generateId(),
 			shortCode: "ent003",
 			longUrl: "https://example.com/analytics-dashboard",
 			title: "Analytics Dashboard",
@@ -215,7 +261,7 @@ async function main() {
 	// Create expired link for testing
 	const expiredLink = await prisma.link.create({
 		data: {
-			id: 4001n,
+			id: idGenerator.generateId(),
 			shortCode: "expired",
 			longUrl: "https://example.com/expired-link",
 			title: "Expired Link",

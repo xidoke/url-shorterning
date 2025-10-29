@@ -1,57 +1,55 @@
 import { HttpException, HttpStatus } from "@nestjs/common";
-import { ERROR_MESSAGES, ErrorCode } from "./error-codes";
+import { getErrorDefinition } from "./error-registry";
 
 /**
  * Base Application Exception
  *
  * All custom exceptions should extend this class.
+ * Uses namespaced string error codes (e.g., 'auth.invalid_credentials').
  *
- * **Migration Support**:
- * - Supports both numeric ErrorCode enum (legacy) and string error codes (new)
- * - Use string codes for new code: `new AppException('auth.invalid_credentials', 'Invalid password')`
- * - Old numeric codes still work: `new AppException(ErrorCode.INVALID_CREDENTIALS, 'Invalid password')`
- * - Once migration is complete, numeric support can be removed
+ * Example:
+ * ```typescript
+ * throw new AppException('auth.invalid_credentials', 'Invalid password');
+ * throw new AppException('validation.invalid_url', 'Must start with https://');
+ * ```
  */
 export class AppException extends HttpException {
-	private readonly errorCode: ErrorCode | string;
+	private readonly errorCode: string;
 	private readonly context?: Record<string, any>;
 
 	constructor(
-		errorCode: ErrorCode | string,
+		errorCode: string,
 		message?: string,
-		contextOrDetails?: any,
+		context?: Record<string, any>,
 		statusCode?: HttpStatus,
 	) {
-		// Determine message
-		const finalMessage =
-			message ||
-			(typeof errorCode === "number" ? ERROR_MESSAGES[errorCode] : undefined) ||
-			"An error occurred";
+		// Get error definition from registry
+		const definition = getErrorDefinition(errorCode);
+
+		// Determine message and status
+		const finalMessage = message || definition?.defaultMessage || "An error occurred";
+		const finalStatus = statusCode || definition?.status || HttpStatus.BAD_REQUEST;
 
 		super(
 			{
 				errorCode,
 				message: finalMessage,
-				details: contextOrDetails, // For backwards compatibility
+				context,
 			},
-			statusCode ||
-				(typeof errorCode === "number"
-					? AppException.getStatusCodeForErrorCode(errorCode)
-					: HttpStatus.BAD_REQUEST), // Default for string codes
+			finalStatus,
 		);
 
 		this.errorCode = errorCode;
-		this.context = contextOrDetails;
+		this.context = context;
 	}
 
 	/**
-	 * Get the error code
+	 * Get the namespaced error code
 	 *
-	 * Returns either:
-	 * - Numeric ErrorCode enum (legacy)
-	 * - String error code (new, namespaced format like 'auth.invalid_credentials')
+	 * Returns error code in format: {domain}.{category}.{specific}
+	 * Example: 'auth.invalid_credentials'
 	 */
-	getErrorCode(): ErrorCode | string {
+	getErrorCode(): string {
 		return this.errorCode;
 	}
 
@@ -64,87 +62,396 @@ export class AppException extends HttpException {
 	getContext(): Record<string, any> | undefined {
 		return this.context;
 	}
-
-	/**
-	 * Get additional details (legacy alias for getContext)
-	 *
-	 * @deprecated Use getContext() instead
-	 */
-	getDetails(): any {
-		return this.context;
-	}
-
-	private static getStatusCodeForErrorCode(errorCode: ErrorCode): HttpStatus {
-		// Map error codes to HTTP status codes
-		if (errorCode >= 1000 && errorCode < 2000) {
-			return HttpStatus.UNAUTHORIZED;
-		}
-		if (errorCode >= 2000 && errorCode < 3000) {
-			return HttpStatus.TOO_MANY_REQUESTS;
-		}
-		if (errorCode >= 3000 && errorCode < 4000) {
-			return HttpStatus.BAD_REQUEST;
-		}
-		if (errorCode >= 4000 && errorCode < 5000) {
-			return HttpStatus.NOT_FOUND;
-		}
-		if (errorCode >= 5000 && errorCode < 6000) {
-			return HttpStatus.CONFLICT;
-		}
-		return HttpStatus.INTERNAL_SERVER_ERROR;
-	}
 }
 
-// Specific exception classes
-export class AuthenticationException extends AppException {
-	constructor(message?: string, details?: any) {
-		super(
-			ErrorCode.INVALID_CREDENTIALS,
-			message,
-			details,
-			HttpStatus.UNAUTHORIZED,
-		);
-	}
-}
+// ========================================
+// AUTHENTICATION EXCEPTIONS
+// ========================================
 
-export class RateLimitException extends AppException {
-	constructor(resetAt: Date) {
-		super(
-			ErrorCode.RATE_LIMIT_EXCEEDED,
-			undefined,
-			{ resetAt },
-			HttpStatus.TOO_MANY_REQUESTS,
-		);
-	}
-}
-
-export class ValidationException extends AppException {
-	constructor(message?: string, details?: any) {
-		super(
-			ErrorCode.VALIDATION_FAILED,
-			message,
-			details,
-			HttpStatus.BAD_REQUEST,
-		);
+/**
+ * Invalid credentials exception
+ *
+ * Use when email/password is incorrect.
+ */
+export class InvalidCredentialsException extends AppException {
+	constructor(message?: string, context?: Record<string, any>) {
+		super("auth.invalid_credentials", message, context);
 	}
 }
 
 /**
- * @deprecated Use ResourceNotFoundException from ./exceptions.ts instead
+ * Token expired exception
+ *
+ * Use when JWT token has expired.
  */
-export class LegacyResourceNotFoundException extends AppException {
-	constructor(errorCode: ErrorCode, message?: string) {
-		super(errorCode, message, undefined, HttpStatus.NOT_FOUND);
+export class TokenExpiredException extends AppException {
+	constructor(message?: string, context?: Record<string, any>) {
+		super("auth.token_expired", message, context);
 	}
 }
 
-export class OwnershipException extends AppException {
-	constructor() {
-		super(
-			ErrorCode.OWNERSHIP_REQUIRED,
-			undefined,
-			undefined,
-			HttpStatus.FORBIDDEN,
-		);
+/**
+ * Token invalid exception
+ *
+ * Use when JWT token is malformed or invalid.
+ */
+export class TokenInvalidException extends AppException {
+	constructor(message?: string, context?: Record<string, any>) {
+		super("auth.token_invalid", message, context);
 	}
 }
+
+/**
+ * Unauthorized exception
+ *
+ * Use when authentication is required but not provided.
+ */
+export class UnauthorizedException extends AppException {
+	constructor(message?: string, context?: Record<string, any>) {
+		super("auth.unauthorized", message, context);
+	}
+}
+
+/**
+ * Insufficient permissions exception
+ *
+ * Use when user doesn't have permission to perform action.
+ */
+export class InsufficientPermissionsException extends AppException {
+	constructor(message?: string, context?: Record<string, any>) {
+		super("auth.insufficient_permissions", message, context);
+	}
+}
+
+// ========================================
+// RATE LIMITING EXCEPTIONS
+// ========================================
+
+/**
+ * Rate limit exceeded exception
+ *
+ * Use when user exceeds rate limit.
+ */
+export class RateLimitExceededException extends AppException {
+	constructor(resetAt: Date, context?: Record<string, any>) {
+		super("rate_limit.exceeded", undefined, {
+			...context,
+			reset_at: resetAt.toISOString(),
+		});
+	}
+}
+
+/**
+ * Quota exhausted exception
+ *
+ * Use when user exhausts monthly quota.
+ */
+export class QuotaExhaustedException extends AppException {
+	constructor(message?: string, context?: Record<string, any>) {
+		super("rate_limit.quota_exhausted", message, context);
+	}
+}
+
+// ========================================
+// VALIDATION EXCEPTIONS
+// ========================================
+
+/**
+ * Validation failed exception
+ *
+ * Use for general validation errors.
+ */
+export class ValidationFailedException extends AppException {
+	constructor(message?: string, context?: Record<string, any>) {
+		super("validation.failed", message, context);
+	}
+}
+
+/**
+ * Invalid URL exception
+ *
+ * Use when URL format is invalid.
+ */
+export class InvalidUrlException extends AppException {
+	constructor(message?: string, context?: Record<string, any>) {
+		super("validation.invalid_url", message, context);
+	}
+}
+
+/**
+ * Invalid short code exception
+ *
+ * Use when short code format is invalid.
+ */
+export class InvalidShortCodeException extends AppException {
+	constructor(message?: string, context?: Record<string, any>) {
+		super("validation.invalid_short_code", message, context);
+	}
+}
+
+/**
+ * Custom alias taken exception
+ *
+ * Use when custom alias is already in use.
+ */
+export class CustomAliasTakenException extends AppException {
+	constructor(alias: string, context?: Record<string, any>) {
+		super("validation.custom_alias_taken", undefined, {
+			...context,
+			alias,
+		});
+	}
+}
+
+// ========================================
+// RESOURCE EXCEPTIONS
+// ========================================
+
+/**
+ * Resource not found exception
+ *
+ * Use for general resource not found errors.
+ */
+export class ResourceNotFoundException extends AppException {
+	constructor(message?: string, context?: Record<string, any>) {
+		super("resource.not_found", message, context);
+	}
+}
+
+/**
+ * Link not found exception
+ *
+ * Use when short link is not found.
+ */
+export class LinkNotFoundException extends AppException {
+	constructor(shortCode: string, context?: Record<string, any>) {
+		super("resource.link_not_found", undefined, {
+			...context,
+			short_code: shortCode,
+		});
+	}
+}
+
+/**
+ * User not found exception
+ *
+ * Use when user is not found.
+ */
+export class UserNotFoundException extends AppException {
+	constructor(userId: string, context?: Record<string, any>) {
+		super("resource.user_not_found", undefined, {
+			...context,
+			user_id: userId,
+		});
+	}
+}
+
+/**
+ * Collection not found exception
+ *
+ * Use when collection is not found.
+ */
+export class CollectionNotFoundException extends AppException {
+	constructor(collectionId: string, context?: Record<string, any>) {
+		super("resource.collection_not_found", undefined, {
+			...context,
+			collection_id: collectionId,
+		});
+	}
+}
+
+/**
+ * Resource already exists exception
+ *
+ * Use when trying to create a resource that already exists.
+ */
+export class ResourceAlreadyExistsException extends AppException {
+	constructor(message?: string, context?: Record<string, any>) {
+		super("resource.already_exists", message, context);
+	}
+}
+
+/**
+ * Resource conflict exception
+ *
+ * Use when request conflicts with current state.
+ */
+export class ResourceConflictException extends AppException {
+	constructor(message?: string, context?: Record<string, any>) {
+		super("resource.conflict", message, context);
+	}
+}
+
+// ========================================
+// BUSINESS LOGIC EXCEPTIONS
+// ========================================
+
+/**
+ * Link expired exception
+ *
+ * Use when link has expired.
+ */
+export class LinkExpiredException extends AppException {
+	constructor(shortCode: string, context?: Record<string, any>) {
+		super("business.link_expired", undefined, {
+			...context,
+			short_code: shortCode,
+		});
+	}
+}
+
+/**
+ * Link disabled exception
+ *
+ * Use when link has been disabled.
+ */
+export class LinkDisabledException extends AppException {
+	constructor(shortCode: string, context?: Record<string, any>) {
+		super("business.link_disabled", undefined, {
+			...context,
+			short_code: shortCode,
+		});
+	}
+}
+
+/**
+ * Ownership required exception
+ *
+ * Use when user doesn't own the resource.
+ */
+export class OwnershipRequiredException extends AppException {
+	constructor(resourceType: string, resourceId: string, context?: Record<string, any>) {
+		super("business.ownership_required", undefined, {
+			...context,
+			resource_type: resourceType,
+			resource_id: resourceId,
+		});
+	}
+}
+
+/**
+ * Tier limit exceeded exception
+ *
+ * Use when user reaches plan limit.
+ */
+export class TierLimitExceededException extends AppException {
+	constructor(limit: number, context?: Record<string, any>) {
+		super("business.tier_limit_exceeded", undefined, {
+			...context,
+			limit,
+		});
+	}
+}
+
+/**
+ * Feature not available exception
+ *
+ * Use when feature is not available on current plan.
+ */
+export class FeatureNotAvailableException extends AppException {
+	constructor(feature: string, context?: Record<string, any>) {
+		super("business.feature_not_available", undefined, {
+			...context,
+			feature,
+		});
+	}
+}
+
+// ========================================
+// SYSTEM EXCEPTIONS
+// ========================================
+
+/**
+ * Internal error exception
+ *
+ * Use for unexpected internal errors.
+ */
+export class InternalErrorException extends AppException {
+	constructor(message?: string, context?: Record<string, any>) {
+		super("system.internal_error", message, context);
+	}
+}
+
+/**
+ * Database error exception
+ *
+ * Use when database operations fail.
+ */
+export class DatabaseErrorException extends AppException {
+	constructor(message?: string, context?: Record<string, any>) {
+		super("system.database_error", message, context);
+	}
+}
+
+/**
+ * Cache error exception
+ *
+ * Use when cache operations fail.
+ */
+export class CacheErrorException extends AppException {
+	constructor(message?: string, context?: Record<string, any>) {
+		super("system.cache_error", message, context);
+	}
+}
+
+/**
+ * Service unavailable exception
+ *
+ * Use when service is temporarily unavailable.
+ */
+export class ServiceUnavailableException extends AppException {
+	constructor(message?: string, context?: Record<string, any>) {
+		super("system.service_unavailable", message, context);
+	}
+}
+
+// ========================================
+// IDEMPOTENCY EXCEPTIONS
+// ========================================
+
+/**
+ * Idempotency key reused exception
+ *
+ * Use when idempotency key has already been used.
+ */
+export class IdempotencyKeyReusedException extends AppException {
+	constructor(key: string, context?: Record<string, any>) {
+		super("idempotency.key_reused", undefined, {
+			...context,
+			idempotency_key: key,
+		});
+	}
+}
+
+// ========================================
+// LEGACY ALIASES (for backwards compatibility during migration)
+// ========================================
+
+/**
+ * @deprecated Use InvalidCredentialsException instead
+ */
+export class AuthenticationException extends InvalidCredentialsException {}
+
+/**
+ * @deprecated Use RateLimitExceededException instead
+ */
+export class RateLimitException extends RateLimitExceededException {}
+
+/**
+ * @deprecated Use ValidationFailedException instead
+ */
+export class ValidationException extends ValidationFailedException {}
+
+/**
+ * @deprecated Use OwnershipRequiredException instead
+ */
+export class OwnershipException extends AppException {
+	constructor() {
+		super("business.ownership_required");
+	}
+}
+
+/**
+ * @deprecated Use ResourceNotFoundException from this module instead
+ */
+export class LegacyResourceNotFoundException extends ResourceNotFoundException {}

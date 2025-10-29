@@ -12,13 +12,13 @@
 		"biome:check": "biome check",
 		"biome:check:fix": "biome check --write",
 		"check-types": "turbo run check-types",
+		"test:e2e": "turbo run test:e2e",
 		"setup:env": "node scripts/setup-env.js",
 		"postinstall": "pnpm setup:env"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.2.7",
 		"@nestjs/cli": "^11.0.10",
-		"@swc/core": "^1.13.21",
 		"tsup": "^8.5.0",
 		"turbo": "^2.5.8",
 		"typescript": "5.9.2"

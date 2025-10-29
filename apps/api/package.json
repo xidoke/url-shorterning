@@ -22,7 +22,12 @@
 		"test:watch": "jest --watch",
 		"test:cov": "jest --coverage",
 		"test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-		"test:e2e": "jest --config ./test/jest-e2e.json"
+		"test:e2e": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-e2e.json",
+		"test:e2e:fast": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-e2e.json --testPathPatterns='(redirect|users|app).e2e-spec'",
+		"test:e2e:slow": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-e2e.json --testPathPatterns='(auth|links).e2e-spec'",
+		"test:e2e:integration": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-e2e.json --testPathPatterns='integration.e2e-spec'",
+		"test:e2e:watch": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-e2e.json --watch --testPathPatterns='(redirect|users).e2e-spec'",
+		"test:e2e:ci": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-e2e.json --maxWorkers=4 --coverage"
 	},
 	"dependencies": {
 		"@nestjs/common": "^11.1.7",
@@ -68,6 +73,7 @@
 		"typescript": "^5.9.3"
 	},
 	"jest": {
+		"preset": "ts-jest/presets/default-esm",
 		"moduleFileExtensions": [
 			"js",
 			"json",
@@ -75,9 +81,22 @@
 		],
 		"rootDir": "src",
 		"testRegex": ".*\\.spec\\.ts$",
+		"extensionsToTreatAsEsm": [".ts"],
 		"transform": {
-			"^.+\\.(t|j)s$": "ts-jest"
+			"^.+\\.tsx?$": [
+				"ts-jest",
+				{
+					"useESM": true
+				}
+			]
 		},
+		"moduleNameMapper": {
+			"^(\\.{1,2}/.*)\\.js$": "$1",
+			"^nanoid$": "<rootDir>/__mocks__/nanoid.ts"
+		},
+		"transformIgnorePatterns": [
+			"node_modules/(?!nanoid)"
+		],
 		"collectCoverageFrom": [
 			"**/*.(t|j)s"
 		],
