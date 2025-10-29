@@ -291,6 +291,78 @@ node scripts/agents/sprint-retrospective-generator/index.js \
 
 ---
 
+## GitHub Actions Integration
+
+### Automated Weekly Retrospectives
+
+The agent includes a GitHub Actions workflow for automated retrospective generation.
+
+**Workflow File**: `.github/workflows/sprint-retrospective.yml`
+
+**Features**:
+- ✅ **Scheduled Runs**: Every Friday at 5 PM UTC (end of work week)
+- ✅ **Manual Trigger**: On-demand with custom date ranges
+- ✅ **Auto-Commit**: Commits generated retrospective to repository
+- ✅ **Artifact Upload**: Saves retrospective as workflow artifact
+- ✅ **Summary Report**: Posts generation status to workflow summary
+
+### Manual Trigger (GitHub UI)
+
+1. Go to **Actions** → **Sprint Retrospective** workflow
+2. Click **Run workflow**
+3. Fill in parameters:
+   - **sprint_number**: (Optional) Sprint number, or leave blank to auto-detect
+   - **start_date**: (Required) Sprint start date (YYYY-MM-DD)
+   - **end_date**: (Optional) Sprint end date, defaults to today
+   - **verbose**: (Optional) Enable detailed output
+4. Click **Run workflow**
+
+**Example**:
+```
+sprint_number: 3
+start_date: 2025-10-15
+end_date: 2025-10-30
+verbose: true
+```
+
+### Scheduled Runs
+
+The workflow automatically runs every Friday at 5 PM UTC:
+- Analyzes commits from the past 7 days
+- Generates weekly retrospective
+- Commits to `docs/planning/sprints/sprint-N-retro.md`
+- Uses `[skip ci]` to prevent infinite loops
+
+### Integration with Sprint Planning
+
+**Workflow**:
+1. Friday 5 PM: Auto-generate retrospective
+2. Monday AM: Review retrospective in team meeting
+3. Monday PM: Plan next sprint based on insights
+
+### CI/CD Commands
+
+```bash
+# Test workflow locally (requires act or similar)
+act workflow_dispatch \
+  -s GITHUB_TOKEN=$GITHUB_TOKEN \
+  --input start_date=2025-10-15 \
+  --input end_date=2025-10-30
+
+# Generate retrospective in CI/CD pipeline
+node scripts/agents/sprint-retrospective-generator/index.js \
+  --start-date=$START_DATE \
+  --end-date=$END_DATE \
+  --json | tee sprint-metrics.json
+
+# Post metrics to monitoring system
+curl -X POST https://metrics.example.com/api/sprint \
+  -H "Content-Type: application/json" \
+  -d @sprint-metrics.json
+```
+
+---
+
 ## Architecture
 
 ### Directory Structure
