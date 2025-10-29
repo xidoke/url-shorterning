@@ -14,10 +14,18 @@ describe("AppController (e2e)", () => {
 		await closeTestApp(app);
 	});
 
-	it("/ (GET)", () => {
-		return request(app.getHttpServer())
+	it("/ (GET)", async () => {
+		const response = await request(app.getHttpServer())
 			.get("/")
-			.expect(200)
-			.expect("Hello World!");
+			.expect(200);
+
+		// Response should be wrapped in standard API format
+		expect(response.body).toMatchObject({
+			success: true,
+			data: "Hello World!",
+			meta: {
+				timestamp: expect.any(String),
+			},
+		});
 	});
 });

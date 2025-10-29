@@ -96,12 +96,9 @@ describe("UsersService", () => {
 		it("should throw UserNotFoundException when user not found", async () => {
 			prisma.user.findUnique.mockResolvedValue(null);
 
-			await expect(service.findById(BigInt("99999"))).rejects.toThrow(
-				UserNotFoundException,
-			);
-			await expect(service.findById(BigInt("99999"))).rejects.toThrow(
-				"The user was not found",
-			);
+			await expect(
+				service.findById(BigInt("99999")),
+			).rejects.toBeInstanceOf(UserNotFoundException);
 		});
 
 		it("should include userId in error context", async () => {

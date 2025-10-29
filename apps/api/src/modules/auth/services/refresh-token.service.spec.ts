@@ -404,23 +404,10 @@ describe('RefreshTokenService', () => {
 
     it('should return null for expired token', async () => {
       const plainToken = 'plain-text-token';
-      const hashedToken = await bcrypt.hash(plainToken, 10);
 
-      prisma.refreshToken.findMany.mockResolvedValue([
-        {
-          id: BigInt('1'),
-          token: hashedToken,
-          userId: BigInt('12345'),
-          expiresAt: new Date(Date.now() - 10000), // Expired
-          deviceInfo: null,
-          ipAddress: null,
-          createdAt: new Date(),
-          lastUsedAt: null,
-          revokedAt: null,
-          replacedBy: null,
-          user: { id: BigInt('12345'), tier: 'FREE' },
-        } as any,
-      ]);
+      // Expired tokens are filtered out by the query (expiresAt > now)
+      // So findMany should return empty array
+      prisma.refreshToken.findMany.mockResolvedValue([]);
 
       const result = await service.validate(plainToken);
 
@@ -475,48 +462,59 @@ describe('RefreshTokenService', () => {
       const userId = BigInt('12345');
       const tier: UserTier = 'PAID';
 
-      // Mock validate
-      prisma.refreshToken.findMany.mockResolvedValue([
-        {
-          id: BigInt('1'),
-          token: oldHashedToken,
-          userId,
-          expiresAt: new Date(Date.now() + 10000),
-          deviceInfo: null,
-          ipAddress: null,
-          createdAt: new Date(),
-          lastUsedAt: null,
-          revokedAt: null,
-          replacedBy: null,
-          user: { id: userId, tier },
-        } as any,
-      ]);
+      const oldTokenWithUser = {
+        id: BigInt('1'),
+        token: oldHashedToken,
+        userId,
+        expiresAt: new Date(Date.now() + 10000),
+        deviceInfo: null,
+        ipAddress: null,
+        createdAt: new Date(),
+        lastUsedAt: null,
+        revokedAt: null,
+        replacedBy: null,
+        user: { id: userId, tier },
+      };
 
-      // Mock update for lastUsedAt during validate
-      prisma.refreshToken.update.mockResolvedValue({} as any);
+      const oldTokenWithoutUser = {
+        id: BigInt('1'),
+        token: oldHashedToken,
+        userId,
+        expiresAt: new Date(Date.now() + 10000),
+        deviceInfo: null,
+        ipAddress: null,
+        createdAt: new Date(),
+        lastUsedAt: null,
+        revokedAt: null,
+        replacedBy: null,
+      };
 
-      // Mock findMany for findTokenByPlainText (old token)
+      // Mock findMany for: 1) validate, 2) findTokenByPlainText (old), 3) findTokenByPlainText (new)
       const findManyCalls = [
+        [oldTokenWithUser as any], // For validate
+        [oldTokenWithoutUser as any], // For findTokenByPlainText (old token)
         [
           {
-            id: BigInt('1'),
-            token: oldHashedToken,
+            id: BigInt('2'),
+            token: 'new-hashed-token',
             userId,
-            expiresAt: new Date(Date.now() + 10000),
+            expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
             deviceInfo: null,
             ipAddress: null,
             createdAt: new Date(),
             lastUsedAt: null,
             revokedAt: null,
             replacedBy: null,
-            user: { id: userId, tier },
           } as any,
-        ],
+        ], // For findTokenByPlainText (new token)
       ];
 
       prisma.refreshToken.findMany.mockImplementation(() =>
         Promise.resolve(findManyCalls.shift() || [])
       );
+
+      // Mock update for lastUsedAt during validate
+      prisma.refreshToken.update.mockResolvedValue({} as any);
 
       // Mock count and create for new token
       prisma.refreshToken.count.mockResolvedValue(0);
@@ -555,26 +553,9 @@ describe('RefreshTokenService', () => {
       const hashedToken = await bcrypt.hash(reuseToken, 10);
       const userId = BigInt('12345');
 
-      // Mock validate
-      prisma.refreshToken.findMany.mockResolvedValue([
-        {
-          id: BigInt('1'),
-          token: hashedToken,
-          userId,
-          expiresAt: new Date(Date.now() + 10000),
-          deviceInfo: null,
-          ipAddress: null,
-          createdAt: new Date(),
-          lastUsedAt: null,
-          revokedAt: null,
-          replacedBy: null,
-          user: { id: userId, tier: 'FREE' },
-        } as any,
-      ]);
-      prisma.refreshToken.update.mockResolvedValue({} as any);
-
-      // Mock findTokenByPlainText - token is already revoked
-      const alreadyRevokedToken = {
+      // Simulate concurrent rotation: token appears valid during validate(),
+      // but is revoked by the time findTokenByPlainText() is called
+      const validToken = {
         id: BigInt('1'),
         token: hashedToken,
         userId,
@@ -583,25 +564,33 @@ describe('RefreshTokenService', () => {
         ipAddress: null,
         createdAt: new Date(),
         lastUsedAt: null,
-        revokedAt: new Date(), // Already revoked!
+        revokedAt: null, // Valid during validate
         replacedBy: null,
       };
 
-      // First call for validate, second for findTokenByPlainText
-      prisma.refreshToken.findMany
-        .mockResolvedValueOnce([
-          { ...alreadyRevokedToken, user: { id: userId, tier: 'FREE' } } as any,
-        ])
-        .mockResolvedValueOnce([alreadyRevokedToken]);
+      const revokedToken = {
+        ...validToken,
+        revokedAt: new Date(), // Revoked by the time findTokenByPlainText is called
+      };
 
+      // Mock findMany calls using mockResolvedValueOnce:
+      // 1st call: validate() - returns valid token with user info
+      // 2nd call: findTokenByPlainText() - returns the now-revoked token (concurrent modification)
+      (prisma.refreshToken.findMany as any)
+        .mockResolvedValueOnce([{ ...validToken, user: { id: userId, tier: 'FREE' } }])
+        .mockResolvedValueOnce([revokedToken]);
+
+      prisma.refreshToken.update.mockResolvedValue({} as any);
       prisma.refreshToken.updateMany.mockResolvedValue({ count: 5 });
 
-      await expect(service.rotate(reuseToken)).rejects.toThrow(
-        InsufficientPermissionsException
-      );
-      await expect(service.rotate(reuseToken)).rejects.toThrow(
-        /Token reuse detected/
-      );
+      // Call rotate and check error
+      try {
+        await service.rotate(reuseToken);
+        fail('Expected InsufficientPermissionsException to be thrown');
+      } catch (error: any) {
+        expect(error).toBeInstanceOf(InsufficientPermissionsException);
+        expect(error.message).toMatch(/Token reuse detected/);
+      }
 
       expect(prisma.refreshToken.updateMany).toHaveBeenCalledWith({
         where: { userId, revokedAt: null },

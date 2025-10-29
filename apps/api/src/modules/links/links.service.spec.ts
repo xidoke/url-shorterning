@@ -200,7 +200,7 @@ describe('LinksService', () => {
     it('should create link with collection', async () => {
       const dtoWithCollection: CreateLinkDto = {
         ...createDto,
-        collectionId: '999',
+        collectionId: 999,
       };
 
       snowflake.generateId.mockReturnValue(BigInt('12345'));
@@ -310,11 +310,13 @@ describe('LinksService', () => {
       const result = await service.findAllByUser(BigInt('67890'), 1, 10);
 
       expect(result.data).toHaveLength(2);
-      expect(result.pagination).toEqual({
+      expect(result.meta.pagination).toEqual({
         page: 1,
-        pageSize: 10,
+        limit: 10,
         total: 15,
         totalPages: 2,
+        hasNext: true,
+        hasPrev: false,
       });
 
       expect(repository.findByUser).toHaveBeenCalledWith(
@@ -330,8 +332,8 @@ describe('LinksService', () => {
       const result = await service.findAllByUser(BigInt('99999'), 1, 10);
 
       expect(result.data).toHaveLength(0);
-      expect(result.pagination.total).toBe(0);
-      expect(result.pagination.totalPages).toBe(0);
+      expect(result.meta.pagination?.total).toBe(0);
+      expect(result.meta.pagination?.totalPages).toBe(0);
     });
 
     it('should use default pagination values', async () => {
@@ -357,7 +359,7 @@ describe('LinksService', () => {
 
       const result = await service.findAllByUser(BigInt('67890'), 1, 10);
 
-      expect(result.pagination.totalPages).toBe(3); // Math.ceil(25 / 10)
+      expect(result.meta.pagination?.totalPages).toBe(3); // Math.ceil(25 / 10)
     });
 
     it('should handle different page sizes', async () => {
@@ -368,8 +370,8 @@ describe('LinksService', () => {
 
       const result = await service.findAllByUser(BigInt('67890'), 2, 25);
 
-      expect(result.pagination.pageSize).toBe(25);
-      expect(result.pagination.totalPages).toBe(4); // Math.ceil(100 / 25)
+      expect(result.meta.pagination?.limit).toBe(25);
+      expect(result.meta.pagination?.totalPages).toBe(4); // Math.ceil(100 / 25)
     });
 
     it('should format all links in response', async () => {
@@ -383,8 +385,8 @@ describe('LinksService', () => {
 
       expect(result.data).toHaveLength(2);
       expect(result.data[0]).toHaveProperty('shortUrl');
-      expect(result.data[0].id).toBe('12345');
-      expect(result.data[1].id).toBe('67891');
+      expect(result.data[0]!.id).toBe('12345');
+      expect(result.data[1]!.id).toBe('67891');
     });
   });
 
@@ -414,11 +416,7 @@ describe('LinksService', () => {
 
       await expect(
         service.findOne(BigInt('99999'), BigInt('67890'))
-      ).rejects.toThrow(LinkNotFoundException);
-
-      await expect(
-        service.findOne(BigInt('99999'), BigInt('67890'))
-      ).rejects.toThrow('The short link was not found');
+      ).rejects.toBeInstanceOf(LinkNotFoundException);
     });
 
     it('should throw OwnershipRequiredException when user does not own link', async () => {

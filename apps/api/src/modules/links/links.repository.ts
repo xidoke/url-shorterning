@@ -34,28 +34,32 @@ export class LinksRepository {
 	 * Find link by ID
 	 */
 	async findById(id: bigint): Promise<LinkEntity | null> {
-		const link = await this.prisma.link.findFirst({
-			where: {
-				id,
-				deletedAt: null, // Filter out soft-deleted links
-			},
+		const link = await this.prisma.link.findUnique({
+			where: { id },
 		});
 
-		return link ? new LinkEntity(link) : null;
+		// Check for soft-deleted links
+		if (!link || link.deletedAt !== null) {
+			return null;
+		}
+
+		return new LinkEntity(link);
 	}
 
 	/**
 	 * Find link by short code
 	 */
 	async findByShortCode(shortCode: string): Promise<LinkEntity | null> {
-		const link = await this.prisma.link.findFirst({
-			where: {
-				shortCode,
-				deletedAt: null, // Filter out soft-deleted links
-			},
+		const link = await this.prisma.link.findUnique({
+			where: { shortCode },
 		});
 
-		return link ? new LinkEntity(link) : null;
+		// Check for soft-deleted links
+		if (!link || link.deletedAt !== null) {
+			return null;
+		}
+
+		return new LinkEntity(link);
 	}
 
 	/**
