@@ -60,43 +60,36 @@ pnpm biome:format     # Format only
 
 ### Database Operations
 ```bash
-# Generate Prisma Client
+# Root-level convenience scripts (recommended)
+pnpm db:generate              # Generate Prisma Client
+pnpm db:push                  # Push schema changes (dev only)
+pnpm db:migrate               # Create and apply migrations
+pnpm db:migrate:deploy        # Production migrations
+pnpm db:seed                  # Seed database
+pnpm db:studio                # Open Prisma Studio
+
+# Alternative: Direct package filter (same result)
 pnpm --filter=@xidoke/database db:generate
-
-# Push schema changes (dev only)
-pnpm --filter=@xidoke/database db:push
-
-# Create and apply migrations
-pnpm --filter=@xidoke/database db:migrate
-
-# Production migrations
-pnpm --filter=@xidoke/database db:migrate:deploy
-
-# Seed database
-pnpm --filter=@xidoke/database db:seed
-
-# Open Prisma Studio
-pnpm --filter=@xidoke/database db:studio
 ```
 
 ### Testing (API)
 ```bash
-cd apps/api
-
-# Run all tests
-pnpm test
-
-# Watch mode
-pnpm test:watch
-
-# Coverage report
-pnpm test:cov
+# Root-level convenience scripts (recommended - no cd needed!)
+pnpm test                     # Run all unit tests
+pnpm test:watch               # Watch mode
+pnpm test:cov                 # Coverage report
+pnpm test:debug               # Debug tests
 
 # E2E tests
-pnpm test:e2e
+pnpm test:e2e                 # All E2E tests
+pnpm test:e2e:fast            # Fast E2E tests (<1s each)
+pnpm test:e2e:slow            # Slow E2E tests (database-heavy)
+pnpm test:e2e:integration     # Integration tests (full flows)
+pnpm test:e2e:watch           # Watch mode (specific tests)
+pnpm test:e2e:ci              # CI mode (parallel workers, coverage)
 
-# Debug tests
-pnpm test:debug
+# Alternative: Direct from API directory (same result)
+cd apps/api && pnpm test
 ```
 
 ### API Documentation (Swagger)
