@@ -1,53 +1,85 @@
 # Book Writing Progress
 
-> Track progress across all chapters and versions
+> Track progress across all chapters and sections
 
 **Started**: 2025-10-28
 **Current Sprint**: Sprint 2 (Authentication & Security)
-**Last Updated**: 2025-10-28
+**Last Updated**: 2025-10-29
+**Writing Approach**: Section-by-section (reorganized from chapter-based)
 
 ---
 
 ## 📊 Overall Progress
 
-### Essential Version
-- **Completed**: 2/23 chapters (8.7%)
-- **In Progress**: 0
-- **Planned**: 21
+### Part I: Foundation Architecture - Topic 1: Repository Organization
+- **Completed**: 4/4 sections (100%) ✅ COMPLETE
+- **Total Words**: ~15,000 (Essential: ~7.5k, Deep Dive: ~22.5k)
 
-### Deep Dive Version
-- **Completed**: 2/23 chapters (8.7%)
+### All Sections Across Book
+- **Completed**: 4/60+ sections (6.7%)
 - **In Progress**: 0
-- **Planned**: 21
+- **Planned**: 56+
 
 ---
 
-## ✅ Completed Chapters
+## ✅ Completed Work
 
 ### Part 0: Preface & Setup
 
-| Chapter | Essential | Deep Dive | Notes |
-|---------|-----------|-----------|-------|
-| 00-preface.md | ✅ Complete (2.5k words) | ✅ Complete (5k words) | Initial setup and context |
+| File | Essential | Deep Dive | Notes |
+|------|-----------|-----------|-------|
+| 00-preface.md | ✅ 2.5k words | ✅ 5k words | Initial setup and context |
 
 ### Part I: Foundation Architecture
 
-| Chapter | Essential | Deep Dive | Notes |
+#### Topic 1: Repository Organization ✅ COMPLETE (2025-10-29)
+
+| Section | Essential | Deep Dive | Notes |
 |---------|-----------|-----------|-------|
-| 01-monorepo.md | ✅ Complete (2.5k words) | ✅ Complete (7.5k words) | Monorepo setup, pnpm + TurboRepo |
+| 1.1 Why Monorepo? | ✅ 2.5k words | ✅ 7.5k words | Polyrepo pain, monorepo benefits |
+| 1.2 pnpm Workspaces | ✅ 1.5k words | ✅ 3.5k words | Content-addressable storage, workspace protocol |
+| 1.3 TurboRepo Config | ✅ 2k words | ✅ 4.5k words | Task orchestration, hash-based caching, daemon |
+| 1.4 Package Boundaries | ✅ 2k words | ✅ 7k words | Apps vs packages, ADR 004, dependency rules |
+
+**Topic 1 Total**: Essential ~8k words, Deep Dive ~22.5k words
 
 ---
 
-## 📝 Chapter Status Detail
+## 📝 Section Status Detail
 
-### Part I: Foundation Architecture (3 chapters)
+### Part I: Foundation Architecture
 
-#### Chapter 1: Why Monorepo?
-- **Essential**: ✅ Complete (2025-10-28)
-- **Deep Dive**: ✅ Complete (2025-10-28)
+The book was reorganized from large chapters into focused sections. Each section covers ONE specific concept.
+
+#### **Topic 1: Repository Organization** ✅ COMPLETE
+
+**Section 1.1: Why Monorepo?**
+- **Essential**: ✅ Complete (2025-10-28, 2.5k words)
+- **Deep Dive**: ✅ Complete (2025-10-28, 7.5k words)
 - **Source**: ADR 001, turbo.json, pnpm-workspace.yaml
-- **Key Topics**: Monorepo vs polyrepo, TurboRepo, pnpm workspaces
-- **Word Count**: Essential 2.5k, Deep Dive 7.5k
+- **Key Topics**: Polyrepo pain points, monorepo benefits, pnpm + TurboRepo implementation
+- **Location**: `part-01-foundation/01-repository-organization/01-why-monorepo.md`
+
+**Section 1.2: pnpm Workspaces Setup**
+- **Essential**: ✅ Complete (2025-10-28, 1.5k words)
+- **Deep Dive**: ✅ Complete (2025-10-28, 3.5k words)
+- **Source**: pnpm-workspace.yaml, package.json files, .pnpm-store
+- **Key Topics**: Content-addressable storage, `workspace:*` protocol, symlink resolution
+- **Location**: `part-01-foundation/01-repository-organization/02-pnpm-setup.md`
+
+**Section 1.3: TurboRepo Configuration**
+- **Essential**: ✅ Complete (2025-10-29, 2k words)
+- **Deep Dive**: ✅ Complete (2025-10-29, 4.5k words)
+- **Source**: turbo.json, TurboRepo internals
+- **Key Topics**: Task orchestration with `dependsOn`, hash-based caching, daemon process, remote caching
+- **Location**: `part-01-foundation/01-repository-organization/03-turborepo-config.md`
+
+**Section 1.4: Package Boundaries**
+- **Essential**: ✅ Complete (2025-10-29, 2k words)
+- **Deep Dive**: ✅ Complete (2025-10-29, 7k words)
+- **Source**: ADR 004, package.json files, public API patterns
+- **Key Topics**: Apps vs packages, dependency direction rules, eliminating `common/`, circular dependencies
+- **Location**: `part-01-foundation/01-repository-organization/04-package-boundaries.md`
 
 #### Chapter 2: Database Architecture
 - **Essential**: 📝 Planned
@@ -284,10 +316,10 @@
 ## 📈 Statistics
 
 ### Current Stats
-- **Total Chapters**: 22 (+ Preface)
-- **Completed**: 1
-- **Remaining**: 22
-- **Progress**: 4.3%
+- **Total Sections**: 60+ sections across 9 parts
+- **Completed**: 4 sections (Topic 1 complete)
+- **Remaining**: 56+ sections
+- **Progress**: ~6.7%
 
 ### Word Count (Estimated)
 - **Essential**: ~150-200 pages (~75,000 words)
@@ -295,38 +327,38 @@
 - **Total**: ~275,000 words
 
 ### Current Word Count
-- **Essential**: ~2,500 words (Preface)
-- **Deep Dive**: ~5,000 words (Preface)
-- **Total**: ~7,500 words
+- **Essential Preface**: 2,500 words
+- **Essential Topic 1**: ~8,000 words
+- **Deep Dive Preface**: 5,000 words
+- **Deep Dive Topic 1**: ~22,500 words
+- **Total Written**: ~38,000 words (~13.8% of target)
 
 ---
 
 ## 🎯 Next Session Plan
 
-### Session 2: Chapter 1 - Why Monorepo?
+### Session 4: Topic 2 - Database Design (Section 2.1)
 
-**Goals:**
-1. Write Essential version (~2,000 words)
-2. Write Deep Dive version (~5,000 words)
-3. Include diagrams for monorepo structure
-4. Reference ADR 001
-5. Add code examples from turbo.json and pnpm-workspace.yaml
+**Goal:** Write Section 2.1 - Choosing Prisma ORM (Essential + Deep Dive)
 
-**Key Points to Cover:**
-- Problem: Managing multiple services and shared code
-- Solution: Monorepo with pnpm + TurboRepo
-- Implementation: Workspace setup, build pipeline
-- Mistakes: Circular dependencies, build order issues
-- Lessons: Package boundaries, independent versioning
+**Source Materials:**
+- `/packages/database/prisma/schema.prisma`
+- `/docs/decisions/002-database-orm.md` (if exists)
+- Prisma client usage in services
+- Package dependencies
 
-**Source Files:**
-- `/docs/decisions/001-monorepo.md`
-- `/turbo.json`
-- `/pnpm-workspace.yaml`
-- `/package.json` (root)
-- `/packages/*/package.json`
+**Key Topics:**
+- Problem: ORM selection for production use (TypeORM vs Prisma vs raw SQL)
+- Solution: Prisma for type safety, migrations, and developer experience
+- Implementation: Schema setup, client generation, service integration
+- Mistakes: Migration timing issues, client generation in CI
+- Lessons: Type-first development, migration best practices
 
-**Time Estimate**: 2-3 hours
+**Estimated Word Count:**
+- Essential: ~1.5-2k words
+- Deep Dive: ~3.5-4k words
+
+**Time Estimate**: 1.5-2 hours
 
 ---
 
