@@ -92,11 +92,10 @@ describe('SnowflakeGenerator (Core)', () => {
       const ids: bigint[] = [];
 
       // Mock Date.now to return same millisecond for deterministic testing
-      const originalDateNow = Date.now;
-      const baseTime = originalDateNow();
+      const baseTime = Date.now();
       let currentTime = baseTime;
 
-      Date.now = jest.fn(() => currentTime);
+      const spy = jest.spyOn(Date, 'now').mockImplementation(() => currentTime);
 
       try {
         // Generate exactly 1024 IDs (fills sequence 0-1023)
@@ -122,8 +121,7 @@ describe('SnowflakeGenerator (Core)', () => {
         // Sequence should reset to 0 in new millisecond
         expect(generator.extractSequence(newId)).toBe(0n);
       } finally {
-        // Restore original Date.now
-        Date.now = originalDateNow;
+        spy.mockRestore();
       }
     });
 
@@ -170,10 +168,9 @@ describe('SnowflakeGenerator (Core)', () => {
 
     it('should extract timestamp with millisecond precision', () => {
       // Mock Date.now for deterministic time control
-      const originalDateNow = Date.now;
-      let currentTime = originalDateNow();
+      let currentTime = Date.now();
 
-      Date.now = jest.fn(() => currentTime);
+      const spy = jest.spyOn(Date, 'now').mockImplementation(() => currentTime);
 
       try {
         const id1 = generator.generateId();
@@ -187,7 +184,7 @@ describe('SnowflakeGenerator (Core)', () => {
 
         expect(timestamp2.getTime()).toBeGreaterThan(timestamp1.getTime());
       } finally {
-        Date.now = originalDateNow;
+        spy.mockRestore();
       }
     });
 
@@ -196,10 +193,9 @@ describe('SnowflakeGenerator (Core)', () => {
       const timestamps: Date[] = [];
 
       // Mock Date.now for deterministic time control
-      const originalDateNow = Date.now;
-      let currentTime = originalDateNow();
+      let currentTime = Date.now();
 
-      Date.now = jest.fn(() => currentTime);
+      const spy = jest.spyOn(Date, 'now').mockImplementation(() => currentTime);
 
       try {
         // Generate IDs with small delays
@@ -219,7 +215,7 @@ describe('SnowflakeGenerator (Core)', () => {
           );
         }
       } finally {
-        Date.now = originalDateNow;
+        spy.mockRestore();
       }
     });
   });
@@ -302,36 +298,55 @@ describe('SnowflakeGenerator (Core)', () => {
     it('should show incrementing sequence for same millisecond', () => {
       const sequences: bigint[] = [];
 
-      // Generate many IDs quickly (likely same millisecond)
-      for (let i = 0; i < 10; i++) {
-        const id = generator.generateId();
-        sequences.push(generator.extractSequence(id));
-      }
+      // Freeze time to ensure all IDs are in the same millisecond
+      const baseTime = Date.now();
+      const spy = jest.spyOn(Date, 'now').mockReturnValue(baseTime);
 
-      // At least some sequences should be incrementing
-      let hasIncrement = false;
-      for (let i = 1; i < sequences.length; i++) {
-        if (sequences[i]! === sequences[i - 1]! + 1n) {
-          hasIncrement = true;
-          break;
+      try {
+        // Generate many IDs in same millisecond
+        for (let i = 0; i < 10; i++) {
+          const id = generator.generateId();
+          sequences.push(generator.extractSequence(id));
         }
+
+        // All sequences should be consecutive (0, 1, 2, ..., 9)
+        for (let i = 0; i < sequences.length; i++) {
+          expect(sequences[i]).toBe(BigInt(i));
+        }
+      } finally {
+        spy.mockRestore();
       }
-      expect(hasIncrement).toBe(true);
     });
 
-    it('should wrap sequence at 1024', () => {
-      // Generate enough IDs to potentially see sequence wrap
-      const sequences = new Set<bigint>();
+    it('should reset sequence to 0 on next millisecond after overflow', () => {
+      // Mock time for deterministic control
+      const baseTime = Date.now();
+      let currentTime = baseTime;
+      const spy = jest.spyOn(Date, 'now').mockImplementation(() => currentTime);
 
-      for (let i = 0; i < 100; i++) {
+      try {
+        // Fill exactly 1024 IDs in same millisecond (sequence 0-1023)
+        for (let i = 0; i < 1024; i++) {
+          const id = generator.generateId();
+          expect(generator.extractSequence(id)).toBe(BigInt(i));
+        }
+
+        // 1025th ID in same millisecond should overflow
+        expect(() => generator.generateId()).toThrow('Sequence overflow');
+
+        // Advance to next millisecond
+        currentTime = baseTime + 1;
+
+        // Sequence should reset to 0 in new millisecond
         const id = generator.generateId();
-        const seq = generator.extractSequence(id);
-        sequences.add(seq);
-        expect(seq).toBeLessThan(1024n);
-      }
+        expect(generator.extractSequence(id)).toBe(0n);
 
-      // Should have multiple different sequences
-      expect(sequences.size).toBeGreaterThan(1);
+        // Can generate more IDs with incrementing sequence
+        const id2 = generator.generateId();
+        expect(generator.extractSequence(id2)).toBe(1n);
+      } finally {
+        spy.mockRestore();
+      }
     });
   });
 
@@ -382,44 +397,50 @@ describe('SnowflakeGenerator (Core)', () => {
       generator = new SnowflakeGenerator(REGION_ID, WORKER_ID);
     });
 
-    it('should generate IDs quickly with retry on overflow', () => {
-      const start = Date.now();
-      const count = 10000;
+    it('should generate IDs with retry on overflow (time-controlled)', () => {
+      const count = 10_000;
       let successCount = 0;
+      let callCount = 0;
 
-      // Generate with retry on overflow (realistic usage pattern)
-      for (let i = 0; i < count; i++) {
-        let generated = false;
-        while (!generated) {
-          try {
-            generator.generateId();
-            successCount++;
-            generated = true;
-          } catch (error) {
-            // Sequence overflow - wait briefly and retry
-            if (error instanceof Error && error.message.includes('Sequence overflow')) {
-              // In real usage, this wait would be handled by the event loop
-              continue;
+      // Mock time to advance 1ms every 1024 calls
+      let currentTime = Date.now();
+      const spy = jest.spyOn(Date, 'now').mockImplementation(() => {
+        callCount++;
+        // Advance time every 1024 calls to allow sequence reset
+        return currentTime + Math.floor(callCount / 1024);
+      });
+
+      try {
+        // Generate with retry on overflow (realistic usage pattern)
+        for (let i = 0; i < count; i++) {
+          let generated = false;
+          while (!generated) {
+            try {
+              generator.generateId();
+              successCount++;
+              generated = true;
+            } catch (error) {
+              // Sequence overflow - retry; time advances via spy every 1024 calls
+              if (error instanceof Error && error.message.includes('Sequence overflow')) {
+                continue;
+              }
+              throw error;
             }
-            throw error;
           }
         }
+
+        expect(successCount).toBe(count);
+      } finally {
+        spy.mockRestore();
       }
-
-      expect(successCount).toBe(count);
-
-      const duration = Date.now() - start;
-      // Should complete reasonably fast even with retries
-      expect(duration).toBeLessThan(1000);
     });
 
     it('should handle high-throughput generation with time advancement', () => {
       // Mock Date.now to advance time after every 1000 calls (simulating ~1ms passing)
-      const originalDateNow = Date.now;
-      let currentTime = originalDateNow();
+      let currentTime = Date.now();
       let callCount = 0;
 
-      Date.now = jest.fn(() => {
+      const spy = jest.spyOn(Date, 'now').mockImplementation(() => {
         callCount++;
         // Advance time by 1ms every 1000 calls (simulating realistic conditions)
         if (callCount % 1000 === 0) {
@@ -439,7 +460,7 @@ describe('SnowflakeGenerator (Core)', () => {
 
         expect(ids.size).toBe(count);
       } finally {
-        Date.now = originalDateNow;
+        spy.mockRestore();
       }
     });
   });
@@ -491,10 +512,9 @@ describe('SnowflakeGenerator (Core)', () => {
 
     it('should maintain consistency after sequence reset', () => {
       // Mock Date.now for deterministic time control
-      const originalDateNow = Date.now;
-      let currentTime = originalDateNow();
+      let currentTime = Date.now();
 
-      Date.now = jest.fn(() => currentTime);
+      const spy = jest.spyOn(Date, 'now').mockImplementation(() => currentTime);
 
       try {
         // Generate IDs to increment sequence
@@ -518,16 +538,15 @@ describe('SnowflakeGenerator (Core)', () => {
           expect(allIds[i]!).toBeGreaterThan(allIds[i - 1]!);
         }
       } finally {
-        Date.now = originalDateNow;
+        spy.mockRestore();
       }
     });
 
     it('should handle zero sequence correctly', () => {
       // Mock Date.now for deterministic time control
-      const originalDateNow = Date.now;
-      let currentTime = originalDateNow();
+      let currentTime = Date.now();
 
-      Date.now = jest.fn(() => currentTime);
+      const spy = jest.spyOn(Date, 'now').mockImplementation(() => currentTime);
 
       try {
         // Generate initial ID to establish timestamp
@@ -541,16 +560,15 @@ describe('SnowflakeGenerator (Core)', () => {
         const sequence = generator.extractSequence(id);
         expect(sequence).toBe(0n);
       } finally {
-        Date.now = originalDateNow;
+        spy.mockRestore();
       }
     });
 
     it('should throw error when clock moves backwards', () => {
       // Mock Date.now for deterministic time control
-      const originalDateNow = Date.now;
-      let currentTime = originalDateNow();
+      let currentTime = Date.now();
 
-      Date.now = jest.fn(() => currentTime);
+      const spy = jest.spyOn(Date, 'now').mockImplementation(() => currentTime);
 
       try {
         // Generate initial ID to establish timestamp
@@ -562,7 +580,7 @@ describe('SnowflakeGenerator (Core)', () => {
         // Should throw error about clock moving backwards
         expect(() => generator.generateId()).toThrow('Clock moved backwards');
       } finally {
-        Date.now = originalDateNow;
+        spy.mockRestore();
       }
     });
   });

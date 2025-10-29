@@ -287,16 +287,27 @@ describe('Base62Encoder (Core)', () => {
   });
 
   describe('Custom configuration', () => {
-    it('should support custom charset', () => {
-      const customCharset = '0123456789ABCDEF'; // Hexadecimal
-      const customEncoder = new Base62Encoder(customCharset, 8);
+    it('should reject charset with incorrect length', () => {
+      const invalidCharset = '0123456789ABCDEF'; // Only 16 chars, not 62
+      expect(() => new Base62Encoder(invalidCharset, 8)).toThrow(RangeError);
+      expect(() => new Base62Encoder(invalidCharset, 8)).toThrow(
+        'charset must be 62 characters for Base62'
+      );
+    });
 
-      const encoded = customEncoder.encode(255n);
-      expect(encoded).toMatch(/^[0-9A-F]+$/);
-      expect(encoded.length).toBe(8);
+    it('should reject charset with duplicate characters', () => {
+      // Valid 62-char charset but with '0' appearing twice (at start and end)
+      const duplicateCharset = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxy0';
+      expect(() => new Base62Encoder(duplicateCharset, 7)).toThrow(RangeError);
+      expect(() => new Base62Encoder(duplicateCharset, 7)).toThrow(
+        'charset must contain unique characters'
+      );
+    });
 
-      const decoded = customEncoder.decode(encoded);
-      expect(decoded).toBe(255n);
+    it('should reject invalid defaultLength', () => {
+      expect(() => new Base62Encoder(CHARSET, 0)).toThrow(RangeError);
+      expect(() => new Base62Encoder(CHARSET, -5)).toThrow(RangeError);
+      expect(() => new Base62Encoder(CHARSET, 3.5)).toThrow(RangeError);
     });
 
     it('should support custom default length', () => {
