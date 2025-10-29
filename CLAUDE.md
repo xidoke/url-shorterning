@@ -99,6 +99,38 @@ pnpm test:e2e
 pnpm test:debug
 ```
 
+### API Documentation (Swagger)
+
+The API includes comprehensive OpenAPI/Swagger documentation accessible in development mode:
+
+```bash
+# Start the development server
+pnpm dev
+
+# Access Swagger UI (browser)
+open http://localhost:3000/docs
+
+# Get OpenAPI JSON specification
+curl http://localhost:3000/docs-json
+```
+
+**Swagger Features:**
+- Interactive API testing with "Try it out" functionality
+- Comprehensive endpoint documentation with examples
+- Automatic request/response schema validation
+- JWT authentication support (click "Authorize" button)
+- Request body examples for all POST/PUT endpoints
+- Response examples for success and error scenarios
+
+**Using Swagger UI:**
+1. Navigate to http://localhost:3000/docs (development only)
+2. Click "Authorize" button and enter JWT token from login/register
+3. Expand any endpoint to see details and "Try it out"
+4. Fill in parameters and request body, then click "Execute"
+5. View response with status code, headers, and body
+
+**Note:** Swagger is only enabled in development mode for security reasons. In production, refer to the comprehensive API documentation at `docs/guides/api-documentation.md`.
+
 ### Working with Specific Packages
 ```bash
 # Use Turbo filters for package-specific commands

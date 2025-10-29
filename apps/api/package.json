@@ -35,6 +35,7 @@
 		"@nestjs/jwt": "^11.0.1",
 		"@nestjs/passport": "^11.0.5",
 		"@nestjs/platform-express": "^11.1.7",
+		"@nestjs/swagger": "^11.2.1",
 		"@prisma/client": "^6.18.0",
 		"@xidoke/api-standards": "workspace:*",
 		"@xidoke/auth": "workspace:*",
@@ -81,7 +82,9 @@
 		],
 		"rootDir": "src",
 		"testRegex": ".*\\.spec\\.ts$",
-		"extensionsToTreatAsEsm": [".ts"],
+		"extensionsToTreatAsEsm": [
+			".ts"
+		],
 		"transform": {
 			"^.+\\.tsx?$": [
 				"ts-jest",

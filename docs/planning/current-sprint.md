@@ -294,7 +294,8 @@ ENTERPRISE: {
 - [x] Standardize error codes ✅
 - [x] Create HttpExceptionFilter ✅
 - [x] Create TransformInterceptor ✅
-- [ ] Document error handling ⏳ TODO
+- [x] Document error handling ✅ DONE (HTTP Status Codes Guide)
+- [x] Add Swagger/OpenAPI documentation ✅ DONE (2025-10-29)
 
 **Files to Create:**
 ```
@@ -477,7 +478,21 @@ A task is "done" when:
 - [To be filled during sprint]
 
 ### Week 2 Notes
-- [To be filled during sprint]
+- **2025-10-29: Swagger/OpenAPI Integration Completed** ✅
+  - Added comprehensive OpenAPI documentation to all API endpoints
+  - Documented 13 endpoints across 4 controllers (Authentication, Links, Users, Redirect)
+  - Created Swagger UI available at `/docs` (development only)
+  - Created comprehensive API documentation guide at `docs/guides/api-documentation.md`
+  - Created HTTP status codes best practices guide at `docs/guides/http-status-codes-guide.md`
+  - Updated CLAUDE.md with Swagger usage instructions
+  - All DTOs have @ApiProperty decorators for auto-generated schemas
+  - Interactive testing enabled with JWT authorization support
+  - **Related files:**
+    - `docs/planning/swagger-integration-plan.md` - Implementation plan
+    - `docs/guides/api-documentation.md` - Complete API reference
+    - `docs/guides/http-status-codes-guide.md` - HTTP status codes guide
+    - `docs/planning/FIXME-status-codes.md` - Known issues for future fix
+    - `apps/api/src/infrastructure/api-docs/types/response-types.ts` - Response type definitions
 
 ### Retrospective Topics
 - What went well?
