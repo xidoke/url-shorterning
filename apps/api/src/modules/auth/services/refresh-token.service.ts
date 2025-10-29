@@ -1,9 +1,12 @@
-import { Injectable } from "@nestjs/common";
-import { PrismaService } from "../../../infrastructure/database/prisma.service";
-import * as bcrypt from "bcrypt";
 import { randomBytes } from "node:crypto";
-import { InsufficientPermissionsException } from "@xidoke/api-standards";
+import { Injectable } from "@nestjs/common";
+import {
+	InsufficientPermissionsException,
+	InvalidCredentialsException,
+} from "@xidoke/api-standards";
 import type { UserTier } from "@xidoke/types";
+import * as bcrypt from "bcrypt";
+import { PrismaService } from "../../../infrastructure/database/prisma.service";
 
 /**
  * Refresh Token Service
@@ -113,13 +116,13 @@ export class RefreshTokenService {
 		// Validate old token
 		const validation = await this.validate(oldToken);
 		if (!validation) {
-			throw new InsufficientPermissionsException("Invalid refresh token");
+			throw new InvalidCredentialsException("Invalid refresh token");
 		}
 
 		// Find the old token record
 		const oldTokenRecord = await this.findTokenByPlainText(oldToken);
 		if (!oldTokenRecord) {
-			throw new InsufficientPermissionsException("Token not found");
+			throw new InvalidCredentialsException("Token not found");
 		}
 
 		// Check for token reuse (security breach detection)

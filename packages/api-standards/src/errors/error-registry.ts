@@ -86,6 +86,17 @@ export const ERROR_REGISTRY: Record<string, ErrorDefinition> = {
 		suggestions: ["Contact your administrator for access"],
 	},
 
+	"auth.email_already_exists": {
+		code: "auth.email_already_exists",
+		title: "Email Already Exists",
+		status: 409,
+		defaultMessage: "An account with this email address already exists",
+		suggestions: [
+			"Try logging in instead",
+			"Use password reset if you forgot your password",
+		],
+	},
+
 	// ========================================
 	// RATE LIMITING ERRORS (rate_limit.*)
 	// Domain: rate_limit

@@ -4,7 +4,10 @@
  */
 
 import { Test, type TestingModule } from '@nestjs/testing';
-import { InsufficientPermissionsException } from '@xidoke/api-standards';
+import {
+	InsufficientPermissionsException,
+	InvalidCredentialsException,
+} from '@xidoke/api-standards';
 import type { UserTier } from '@xidoke/types';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
@@ -544,7 +547,7 @@ describe('RefreshTokenService', () => {
       prisma.refreshToken.findMany.mockResolvedValue([]);
 
       await expect(service.rotate(invalidToken)).rejects.toThrow(
-        InsufficientPermissionsException
+        InvalidCredentialsException
       );
     });
 

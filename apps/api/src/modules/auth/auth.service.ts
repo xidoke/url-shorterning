@@ -1,11 +1,15 @@
 import { Injectable } from "@nestjs/common";
+import {
+	EmailAlreadyExistsException,
+	InsufficientPermissionsException,
+	InvalidCredentialsException,
+} from "@xidoke/api-standards";
+import { PasswordService, TokenService } from "@xidoke/auth";
 import { PrismaService } from "../../infrastructure/database/prisma.service";
 import { SnowflakeService } from "../../infrastructure/id-generator/snowflake.service";
-import { PasswordService, TokenService } from "@xidoke/auth";
-import { RefreshTokenService } from "./services/refresh-token.service";
-import { InsufficientPermissionsException } from "@xidoke/api-standards";
-import type { RegisterDto } from "./dto/register.dto";
 import type { LoginDto } from "./dto/login.dto";
+import type { RegisterDto } from "./dto/register.dto";
+import { RefreshTokenService } from "./services/refresh-token.service";
 
 /**
  * Authentication Service
@@ -43,7 +47,7 @@ export class AuthService {
 		});
 
 		if (existingUser) {
-			throw new InsufficientPermissionsException("Email already registered");
+			throw new EmailAlreadyExistsException(dto.email.toLowerCase());
 		}
 
 		// Hash password
@@ -108,7 +112,7 @@ export class AuthService {
 
 		if (!user) {
 			// Generic error to prevent email enumeration
-			throw new InsufficientPermissionsException("Invalid email or password");
+			throw new InvalidCredentialsException("Invalid email or password");
 		}
 
 		// Verify password
@@ -120,7 +124,7 @@ export class AuthService {
 		if (!isValid) {
 			// Update failed attempt log
 			await this.logLoginAttempt(dto.email, ipAddress || "unknown", false);
-			throw new InsufficientPermissionsException("Invalid email or password");
+			throw new InvalidCredentialsException("Invalid email or password");
 		}
 
 		// Update last login timestamp
@@ -175,11 +179,10 @@ export class AuthService {
 		);
 
 		// Validate new token to get user info
-		const validation =
-			await this.refreshTokenService.validate(newRefreshToken);
+		const validation = await this.refreshTokenService.validate(newRefreshToken);
 
 		if (!validation) {
-			throw new InsufficientPermissionsException("Invalid refresh token");
+			throw new InvalidCredentialsException("Invalid refresh token");
 		}
 
 		// Get user data
@@ -188,7 +191,7 @@ export class AuthService {
 		});
 
 		if (!user) {
-			throw new InsufficientPermissionsException("User not found");
+			throw new InvalidCredentialsException("Invalid refresh token");
 		}
 
 		// Generate new access token
