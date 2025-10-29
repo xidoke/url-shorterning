@@ -443,8 +443,27 @@ Comprehensive docs in `docs/`:
 - **`planning/current-sprint.md`** - Current sprint tasks and priorities
 - **`guides/quick-start.md`** - Setup guide
 - **`decisions/`** - Architecture Decision Records (ADRs)
+- **`research/`** - Research framework for evaluating alternatives before implementation
 
 When adding features, consider updating relevant documentation.
+
+### Research Before Implementation
+
+Before implementing major features, use the research framework to evaluate alternatives:
+
+1. **Add research task to DRAFT.md**: Tag with `[RESEARCH]`
+2. **Use research template**: Copy `docs/research/TEMPLATE.md`
+3. **Evaluate at least 3 alternatives**: Compare pros/cons, benchmarks, costs
+4. **Document recommendation**: Clear decision with rationale
+5. **Create ADR**: Convert research findings to Architecture Decision Record
+6. **Implement**: Reference ADR in code and PRs
+
+**Example research topics**:
+- Technology choices (ORMs, queue systems, monitoring tools)
+- Performance optimizations (caching strategies, database indexing)
+- Architecture patterns (microservices vs monolith, event-driven vs request/response)
+
+See `docs/research/README.md` for complete workflow and `docs/research/caching-strategies-research.md` for example.
 
 ## Troubleshooting
 

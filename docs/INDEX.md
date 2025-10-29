@@ -51,14 +51,28 @@ docs/
 │   ├── prisma-tips.md         # Prisma best practices
 │   └── nestjs-patterns.md     # NestJS design patterns
 │
+├── research/                   # Research framework
+│   ├── README.md              # Research workflow & guidelines
+│   ├── TEMPLATE.md            # Research document template
+│   └── caching-strategies-research.md # Example: Caching research
+│
+├── standards/                  # Code standards & conventions
+│   ├── README.md              # Standards hub
+│   ├── code-style.md          # Biome, TypeScript, formatting
+│   ├── naming-conventions.md  # File, variable, function naming
+│   └── git-workflow.md        # Branch strategy, commits, PRs
+│
 └── decisions/                  # Architecture Decision Records (ADR)
+    ├── README.md              # ADR workflow & catalog
+    ├── ADR-TEMPLATE.md        # Template for new ADRs
     ├── 001-monorepo.md        # Why monorepo
     ├── 002-snowflake-ids.md   # Why Snowflake IDs
     ├── 003-cross-platform-env-management.md # Cross-platform .env management
     ├── 004-common-directory-elimination.md  # Why we eliminated common/ directory
     ├── 005-error-code-design.md             # Error code pattern (RFC 9457 + Stripe)
     ├── 006-authorization-architecture.md    # AuthZ with CASL (RBAC + policies)
-    └── 007-nestjs-dependency-injection-imports.md # NestJS DI import rules (value vs type)
+    ├── 007-nestjs-dependency-injection-imports.md # NestJS DI import rules (value vs type)
+    └── 008-ai-first-documentation-strategy.md # AI-First docs with DRAFT.md
 ```
 
 ---
@@ -80,6 +94,9 @@ When asked about:
 | Caching | [architecture/caching-strategy.md](./architecture/caching-strategy.md) |
 | Kafka usage | [references/kafka-guide.md](./references/kafka-guide.md) |
 | Why we chose X | [decisions/](./decisions/) |
+| Research framework | [research/README.md](./research/README.md) |
+| Code standards | [standards/README.md](./standards/README.md) |
+| Testing strategy | [guides/testing.md](./guides/testing.md) |
 
 ### For Developers
 
