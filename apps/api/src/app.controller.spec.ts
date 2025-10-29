@@ -16,7 +16,14 @@ describe("AppController", () => {
 
 	describe("root", () => {
 		it('should return "Hello World!"', () => {
-			expect(appController.getHello()).toBe("Hello World!");
+			const result = appController.getHello();
+			expect(result).toMatchObject({
+				success: true,
+				data: "Hello World!",
+				meta: {
+					timestamp: expect.any(String),
+				},
+			});
 		});
 	});
 });
