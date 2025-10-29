@@ -35,6 +35,7 @@ export class SnowflakeGenerator {
 
 	/**
 	 * Generate a new Snowflake ID
+	 * @throws {Error} When sequence overflows (>1024 IDs per millisecond) - caller should retry
 	 */
 	generateId(): bigint {
 		let timestamp = BigInt(Date.now()) - BigInt(this.EPOCH);
@@ -44,11 +45,17 @@ export class SnowflakeGenerator {
 			this.sequence = (this.sequence + 1n) & 1023n; // Wrap at 1024
 
 			if (this.sequence === 0n) {
-				// Sequence overflow - wait for next millisecond
-				while (timestamp <= this.lastTimestamp) {
-					timestamp = BigInt(Date.now()) - BigInt(this.EPOCH);
-				}
+				// Sequence overflow - throw error instead of blocking
+				// Caller can implement their own retry/backoff strategy
+				throw new Error(
+					"Sequence overflow: cannot generate more than 1024 IDs per millisecond. Please retry.",
+				);
 			}
+		} else if (timestamp < this.lastTimestamp) {
+			// Clock moved backwards - this is a serious issue
+			throw new Error(
+				`Clock moved backwards. Refusing to generate ID. Last: ${this.lastTimestamp}, Current: ${timestamp}`,
+			);
 		} else {
 			// New millisecond - reset sequence
 			this.sequence = 0n;

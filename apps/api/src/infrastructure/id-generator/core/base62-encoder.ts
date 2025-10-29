@@ -1,3 +1,5 @@
+import { randomInt } from "node:crypto";
+
 /**
  * Base62 Encoder (Pure TypeScript - Framework Agnostic)
  * Converts numeric IDs to short alphanumeric strings
@@ -31,6 +33,10 @@ export class Base62Encoder {
 	 * Encode a numeric ID to Base62 string
 	 */
 	encode(id: bigint): string {
+		if (id < 0n) {
+			throw new RangeError(`Cannot encode negative bigint: ${id}`);
+		}
+
 		if (id === 0n) {
 			return "0".padStart(this.defaultLength, "0");
 		}
@@ -71,7 +77,7 @@ export class Base62Encoder {
 	generateRandom(length = this.defaultLength): string {
 		let result = "";
 		for (let i = 0; i < length; i++) {
-			const randomIndex = Math.floor(Math.random() * this.charset.length);
+			const randomIndex = randomInt(this.charset.length);
 			result += this.charset[randomIndex];
 		}
 		return result;

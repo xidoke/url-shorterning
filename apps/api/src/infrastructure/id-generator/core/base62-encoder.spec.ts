@@ -402,6 +402,15 @@ describe('Base62Encoder (Core)', () => {
   });
 
   describe('Edge cases', () => {
+    it('should throw RangeError for negative bigint', () => {
+      const negativeValues = [-1n, -100n, -999999n];
+
+      for (const value of negativeValues) {
+        expect(() => encoder.encode(value)).toThrow(RangeError);
+        expect(() => encoder.encode(value)).toThrow('Cannot encode negative bigint');
+      }
+    });
+
     it('should handle consecutive numbers', () => {
       const codes: string[] = [];
 
