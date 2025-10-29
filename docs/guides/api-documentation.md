@@ -496,7 +496,7 @@ Rate limits are applied per IP address (public endpoints) or per user (authentic
 **Rate Limit Headers:**
 
 When rate limited, response includes:
-```
+```http
 X-RateLimit-Limit: 10
 X-RateLimit-Remaining: 0
 X-RateLimit-Reset: 1635955200

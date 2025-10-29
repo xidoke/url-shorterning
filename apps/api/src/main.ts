@@ -65,6 +65,7 @@ async function bootstrap() {
 	});
 
 	const port = process.env.PORT ?? 3000;
+	const host = process.env.HOST ?? "localhost";
 
 	// ====================================================
 	// SWAGGER CONFIGURATION (Development Only)
@@ -80,7 +81,7 @@ async function bootstrap() {
 					"and multi-tier caching. Target: 100K QPS with <20ms p50 latency.",
 			)
 			.setVersion("1.0")
-			.addServer("http://localhost:3000", "Local Development")
+			.addServer(`http://${host}:${port}`, "Local Development")
 			.addBearerAuth(
 				{
 					type: "http",
@@ -113,13 +114,13 @@ async function bootstrap() {
 			customCss: ".swagger-ui .topbar { display: none }", // Hide Swagger default topbar
 		});
 
-		logger.log(`📚 Swagger documentation available at: http://localhost:${port}/docs`);
+		logger.log(`📚 Swagger documentation available at: http://${host}:${port}/docs`);
 	} else {
 		logger.log("📚 Swagger documentation disabled in production");
 	}
 	await app.listen(port);
 
-	logger.log(`Application is running on: http://localhost:${port}`);
+	logger.log(`Application is running on: http://${host}:${port}`);
 	logger.log(`Environment: ${process.env.NODE_ENV || "development"}`);
 	logger.log(
 		`Database: ${process.env.DATABASE_URL ? "Connected" : "Not configured"}`,
