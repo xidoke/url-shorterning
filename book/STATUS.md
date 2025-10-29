@@ -1,8 +1,8 @@
 # Book Status - Quick View
 
 **Last Updated**: 2025-10-29
-**Current Status**: Topic 1 COMPLETE ✅
-**Next Topic**: Topic 2 - Database Design
+**Current Status**: Topic 2 IN PROGRESS 🚧 (1/5 sections)
+**Next Section**: Section 2.2 - Schema Design Principles
 **Writing Approach**: Section-by-section (reorganized from chapter-based)
 
 ---
@@ -51,53 +51,67 @@ book/
 
 ---
 
-## 🚧 Topic 2: Database Design (NEXT)
+## 🚧 Topic 2: Database Design (IN PROGRESS)
 
 **Target**: Complete 5 sections
-**Status**: 0/5 sections complete (0%)
+**Status**: 1/5 sections complete (20%)
+**Completed**: 2025-10-29
 
-**Planned Sections**:
-- [ ] Section 2.1: Choosing Prisma ORM (Essential + Deep Dive)
+**Sections**:
+- [x] Section 2.1: Choosing Prisma ORM (Essential 1.8k + Deep Dive 4.2k) ✅
 - [ ] Section 2.2: Schema Design Principles (Essential + Deep Dive)
 - [ ] Section 2.3: Snowflake ID Generation (Essential + Deep Dive)
 - [ ] Section 2.4: Base62 Encoding (Essential + Deep Dive)
 - [ ] Section 2.5: Migration Strategy (Essential + Deep Dive)
 
-**Estimated Words**: ~15,000-20,000 total
+**Total Words**: ~6,000 words (1/5 sections)
+- Essential: ~1,800 words
+- Deep Dive: ~4,200 words
+
+**Files Created**:
+```
+book/
+├── essential/part-01-foundation/02-database-design/
+│   └── 01-choosing-prisma.md        ✅ 1.8k words
+│
+└── deep-dive/part-01-foundation/02-database-design/
+    └── 01-choosing-prisma.md        ✅ 4.2k words
+```
 
 ---
 
 ## 📊 Overall Progress
 
 ```
-Sections:     4/60+ complete (6.7%)
-Topics:       1/20+ complete (5%)
-Total Words:  ~38,000 / ~275,000 (13.8%)
+Sections:     5/60+ complete (8.3%)
+Topics:       Topic 1 ✅ | Topic 2 20% 🚧
+Total Words:  ~44,000 / ~275,000 (16%)
 ```
 
 **Progress Breakdown**:
 - Preface: ✅ 7,500 words
-- Topic 1: ✅ 30,500 words
-- Remaining: ~237,000 words
+- Topic 1 (Repository): ✅ 30,500 words (4/4 sections)
+- Topic 2 (Database): 🚧 6,000 words (1/5 sections)
+- Remaining: ~231,000 words
 
 ---
 
 ## ⏭️ Next Session
 
-**What to Write**: Section 2.1 - Choosing Prisma ORM
+**What to Write**: Section 2.2 - Schema Design Principles
 
 **Source Materials**:
-- `/packages/database/prisma/schema.prisma`
-- `/packages/database/package.json`
-- Prisma client usage in services
-- ORM comparison research
+- `/packages/database/prisma/schema.prisma` (complete schema)
+- User, Link, Collection, RefreshToken models
+- Index strategies and foreign key designs
+- Naming conventions (@map)
 
 **Key Topics**:
-- Problem: ORM selection (TypeORM vs Prisma vs raw SQL)
-- Solution: Prisma for type safety and DX
-- Implementation: Schema setup, client generation
-- Mistakes: Migration timing, client generation issues
-- Lessons: Type-first development patterns
+- Problem: Designing scalable database schema for 100K QPS
+- Solution: Strategic indexes, relations, constraints, soft deletes
+- Implementation: Naming conventions, composite indexes, cascade rules
+- Mistakes: Missing indexes, poor relation design, over-normalization
+- Lessons: Index strategy for common queries, optimistic locking
 
 **Estimated Time**: 1.5-2 hours
 **Target Word Count**: Essential ~1.5-2k, Deep Dive ~3.5-4k

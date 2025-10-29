@@ -11,14 +11,14 @@
 
 ## 📊 Overall Progress
 
-### Part I: Foundation Architecture - Topic 1: Repository Organization
-- **Completed**: 4/4 sections (100%) ✅ COMPLETE
-- **Total Words**: ~15,000 (Essential: ~7.5k, Deep Dive: ~22.5k)
+### Part I: Foundation Architecture
+- **Topic 1**: 4/4 sections ✅ COMPLETE (~30.5k words)
+- **Topic 2**: 1/5 sections 🚧 IN PROGRESS (~6k words)
 
 ### All Sections Across Book
-- **Completed**: 4/60+ sections (6.7%)
+- **Completed**: 5/60+ sections (8.3%)
 - **In Progress**: 0
-- **Planned**: 56+
+- **Planned**: 55+
 
 ---
 
@@ -42,6 +42,18 @@
 | 1.4 Package Boundaries | ✅ 2k words | ✅ 7k words | Apps vs packages, ADR 004, dependency rules |
 
 **Topic 1 Total**: Essential ~8k words, Deep Dive ~22.5k words
+
+#### Topic 2: Database Design 🚧 IN PROGRESS (2025-10-29)
+
+| Section | Essential | Deep Dive | Notes |
+|---------|-----------|-----------|-------|
+| 2.1 Choosing Prisma ORM | ✅ 1.8k words | ✅ 4.2k words | ORM selection, type safety, migrations |
+| 2.2 Schema Design | 📝 Planned | 📝 Planned | Indexes, relations, constraints |
+| 2.3 Snowflake IDs | 📝 Planned | 📝 Planned | Distributed ID generation |
+| 2.4 Base62 Encoding | 📝 Planned | 📝 Planned | Short code generation |
+| 2.5 Migration Strategy | 📝 Planned | 📝 Planned | Dev vs production migrations |
+
+**Topic 2 Progress**: 1/5 sections (20%), ~6k words
 
 ---
 
@@ -81,11 +93,38 @@ The book was reorganized from large chapters into focused sections. Each section
 - **Key Topics**: Apps vs packages, dependency direction rules, eliminating `common/`, circular dependencies
 - **Location**: `part-01-foundation/01-repository-organization/04-package-boundaries.md`
 
-#### Chapter 2: Database Architecture
+#### **Topic 2: Database Design** 🚧 IN PROGRESS
+
+**Section 2.1: Choosing Prisma ORM**
+- **Essential**: ✅ Complete (2025-10-29, 1.8k words)
+- **Deep Dive**: ✅ Complete (2025-10-29, 4.2k words)
+- **Source**: schema.prisma, prisma.service.ts, database.module.ts
+- **Key Topics**: ORM selection (TypeORM vs Prisma vs raw SQL), type safety, migration management, Prisma Client generation
+- **Location**: `part-01-foundation/02-database-design/01-choosing-prisma.md`
+
+**Section 2.2: Schema Design Principles**
 - **Essential**: 📝 Planned
 - **Deep Dive**: 📝 Planned
-- **Source**: schema.prisma, ADR 002, Snowflake service
-- **Key Topics**: Prisma, Snowflake IDs, Base62 encoding, migrations
+- **Source**: schema.prisma, table designs
+- **Key Topics**: Relations, indexes, constraints, naming conventions
+
+**Section 2.3: Snowflake ID Generation**
+- **Essential**: 📝 Planned
+- **Deep Dive**: 📝 Planned
+- **Source**: ADR 002, snowflake.service.ts
+- **Key Topics**: Distributed IDs, Twitter Snowflake algorithm, timestamp+region+worker+sequence
+
+**Section 2.4: Base62 Encoding**
+- **Essential**: 📝 Planned
+- **Deep Dive**: 📝 Planned
+- **Source**: base62.service.ts
+- **Key Topics**: Short code generation, collision avoidance
+
+**Section 2.5: Migration Strategy**
+- **Essential**: 📝 Planned
+- **Deep Dive**: 📝 Planned
+- **Source**: Prisma migrations, deployment scripts
+- **Key Topics**: Development workflow, production migrations, rollback strategies
 
 #### Chapter 3: Development Workflow
 - **Essential**: 📝 Planned
@@ -329,30 +368,32 @@ The book was reorganized from large chapters into focused sections. Each section
 ### Current Word Count
 - **Essential Preface**: 2,500 words
 - **Essential Topic 1**: ~8,000 words
+- **Essential Topic 2**: ~1,800 words (1/5 sections)
 - **Deep Dive Preface**: 5,000 words
 - **Deep Dive Topic 1**: ~22,500 words
-- **Total Written**: ~38,000 words (~13.8% of target)
+- **Deep Dive Topic 2**: ~4,200 words (1/5 sections)
+- **Total Written**: ~44,000 words (~16% of target)
 
 ---
 
 ## 🎯 Next Session Plan
 
-### Session 4: Topic 2 - Database Design (Section 2.1)
+### Session 5: Topic 2 - Database Design (Section 2.2)
 
-**Goal:** Write Section 2.1 - Choosing Prisma ORM (Essential + Deep Dive)
+**Goal:** Write Section 2.2 - Schema Design Principles (Essential + Deep Dive)
 
 **Source Materials:**
-- `/packages/database/prisma/schema.prisma`
-- `/docs/decisions/002-database-orm.md` (if exists)
-- Prisma client usage in services
-- Package dependencies
+- `/packages/database/prisma/schema.prisma` (complete schema)
+- Database models: User, Link, Collection, RefreshToken, etc.
+- Index strategies and relation designs
+- Naming conventions
 
 **Key Topics:**
-- Problem: ORM selection for production use (TypeORM vs Prisma vs raw SQL)
-- Solution: Prisma for type safety, migrations, and developer experience
-- Implementation: Schema setup, client generation, service integration
-- Mistakes: Migration timing issues, client generation in CI
-- Lessons: Type-first development, migration best practices
+- Problem: Designing scalable database schema
+- Solution: Relations, indexes, constraints, soft deletes
+- Implementation: Naming conventions (@map), composite indexes, foreign keys
+- Mistakes: Missing indexes, poor relation design, over-normalization
+- Lessons: Index strategy for queries, cascade deletes, optimistic locking
 
 **Estimated Word Count:**
 - Essential: ~1.5-2k words
