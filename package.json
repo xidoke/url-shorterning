@@ -30,6 +30,7 @@
 		"db:studio": "pnpm --filter=@xidoke/database db:studio",
 		"draft:check": "node scripts/check-draft-capacity.js",
 		"setup:env": "node scripts/setup-env.js",
+		"prepare": "husky",
 		"postinstall": "pnpm setup:env"
 	},
 	"devDependencies": {
