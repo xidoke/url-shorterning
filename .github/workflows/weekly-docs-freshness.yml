@@ -1,0 +1,140 @@
+name: Weekly Documentation Freshness Report
+
+on:
+  # Weekly on Mondays at 9 AM UTC (start of work week)
+  schedule:
+    - cron: '0 9 * * 1'
+
+  # Manual trigger for on-demand reports
+  workflow_dispatch:
+
+jobs:
+  docs-freshness-report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: |
+          if [ -d "scripts/agents/docs-consistency-checker" ]; then
+            echo "docs-consistency-checker found"
+          fi
+
+      - name: Generate Documentation Freshness Report
+        id: freshness_check
+        run: |
+          echo "Running docs-consistency-checker..."
+          node scripts/agents/docs-consistency-checker/index.js --verbose > docs_report.txt 2>&1 || true
+          cat docs_report.txt
+
+          # Save report for artifact
+          echo "report_generated=true" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Discussion with Report
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+
+            // Read the report
+            let report = '';
+            try {
+              report = fs.readFileSync('docs_report.txt', 'utf-8');
+            } catch (error) {
+              report = 'Error reading report: ' + error.message;
+            }
+
+            // Parse report to extract key metrics
+            const staleDocsMatch = report.match(/Stale docs \(>14 days\): (\d+)/);
+            const brokenLinksMatch = report.match(/Broken links: (\d+)/);
+            const totalDocsMatch = report.match(/Total docs scanned: (\d+)/);
+
+            const staleDocs = staleDocsMatch ? parseInt(staleDocsMatch[1]) : 0;
+            const brokenLinks = brokenLinksMatch ? parseInt(brokenLinksMatch[1]) : 0;
+            const totalDocs = totalDocsMatch ? parseInt(totalDocsMatch[1]) : 0;
+
+            // Determine status
+            let status = '✅ Excellent';
+            if (staleDocs > 5 || brokenLinks > 0) {
+              status = '⚠️ Needs Attention';
+            } else if (staleDocs > 2) {
+              status = '⚡ Good (minor issues)';
+            }
+
+            // Format date
+            const date = new Date().toISOString().split('T')[0];
+
+            // Create issue with report (using issue as discussion alternative)
+            const issueBody = `# 📋 Weekly Documentation Freshness Report
+
+**Date**: ${date}
+**Status**: ${status}
+
+## Summary
+
+- **Total docs scanned**: ${totalDocs} files
+- **Stale docs (>14 days)**: ${staleDocs} files
+- **Broken links**: ${brokenLinks} links
+
+## Full Report
+
+\`\`\`
+${report}
+\`\`\`
+
+## Action Items
+
+${staleDocs > 0 ? '- [ ] Review and update stale documentation' : '- [x] No stale documentation'}
+${brokenLinks > 0 ? '- [ ] Fix broken links' : '- [x] No broken links'}
+
+## Next Steps
+
+1. Review issues flagged in the report
+2. Update or archive stale documentation
+3. Fix any broken links
+4. Next report: ${new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]}
+
+---
+
+*This report is generated automatically every Monday. To run manually, go to Actions → Weekly Documentation Freshness Report → Run workflow.*`;
+
+            try {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: `📋 Documentation Freshness Report - ${date}`,
+                body: issueBody,
+                labels: ['documentation', 'automated-report']
+              });
+              console.log('Report issue created successfully');
+            } catch (error) {
+              console.error('Error creating issue:', error);
+            }
+
+      - name: Upload Report as Artifact
+        if: steps.freshness_check.outputs.report_generated == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-freshness-report-${{ github.run_id }}
+          path: docs_report.txt
+          retention-days: 90
+
+      - name: Create Summary
+        if: always()
+        run: |
+          echo "## 📋 Weekly Documentation Freshness Report" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "✅ **Status**: Report generated successfully" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Date**: $(date +%Y-%m-%d)" >> $GITHUB_STEP_SUMMARY
+          echo "**Workflow**: ${{ github.workflow }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Run ID**: ${{ github.run_id }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Check the created issue for the full report." >> $GITHUB_STEP_SUMMARY

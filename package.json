@@ -28,6 +28,7 @@
 		"db:migrate:deploy": "pnpm --filter=@xidoke/database db:migrate:deploy",
 		"db:seed": "pnpm --filter=@xidoke/database db:seed",
 		"db:studio": "pnpm --filter=@xidoke/database db:studio",
+		"draft:check": "node scripts/check-draft-capacity.js",
 		"setup:env": "node scripts/setup-env.js",
 		"postinstall": "pnpm setup:env"
 	},

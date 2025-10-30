@@ -1,0 +1,114 @@
+name: DRAFT.md Capacity Check
+
+on:
+  pull_request:
+    paths:
+      - 'docs/planning/DRAFT.md'
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'docs/planning/DRAFT.md'
+
+jobs:
+  check-capacity:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check DRAFT.md Capacity
+        id: capacity_check
+        run: |
+          echo "Running DRAFT.md capacity check..."
+          node scripts/check-draft-capacity.js --verbose
+        continue-on-error: true
+
+      - name: Comment on PR (Capacity Exceeded)
+        if: failure() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const { execSync } = require('child_process');
+
+            // Run check again to capture output
+            let output = '';
+            try {
+              output = execSync('node scripts/check-draft-capacity.js', { encoding: 'utf-8' });
+            } catch (error) {
+              output = error.stdout || error.message;
+            }
+
+            const comment = `## ⚠️ DRAFT.md Capacity Exceeded
+
+${output}
+
+**Action Required**: Please groom DRAFT.md before merging:
+1. Review and archive completed items
+2. Move low priority items to backlog
+3. Defer non-urgent improvements to next sprint
+4. Create GitHub issues for items that need tracking
+
+See [DRAFT.md Usage Guidelines](https://github.com/${context.repo.owner}/${context.repo.repo}/blob/main/docs/planning/DRAFT.md#-usage-guidelines) for more information.`;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+      - name: Comment on PR (Capacity Warning)
+        if: success() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { execSync } = require('child_process');
+
+            // Run check to capture output
+            const output = execSync('node scripts/check-draft-capacity.js', { encoding: 'utf-8' });
+
+            // Check if capacity is high (80%+)
+            const capacityMatch = output.match(/Capacity: (\d+)%/);
+            if (capacityMatch && parseInt(capacityMatch[1]) >= 80) {
+              const comment = `## ⚠️ DRAFT.md Capacity High (${capacityMatch[1]}%)
+
+${output}
+
+**Recommendation**: Consider grooming DRAFT.md soon to prevent capacity overload.
+
+See [DRAFT.md Usage Guidelines](https://github.com/${context.repo.owner}/${context.repo.repo}/blob/main/docs/planning/DRAFT.md#-usage-guidelines) for grooming process.`;
+
+              github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: comment
+              });
+            } else {
+              // Just add a success comment
+              const comment = `## ✅ DRAFT.md Capacity Check Passed
+
+${output}`;
+
+              github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: comment
+              });
+            }
+
+      - name: Fail if capacity exceeded
+        if: steps.capacity_check.outcome == 'failure'
+        run: |
+          echo "❌ DRAFT.md capacity exceeded! Please groom before merging."
+          exit 1
