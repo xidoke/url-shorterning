@@ -42,7 +42,8 @@ export class RedirectController {
 	@ApiParam({
 		name: "shortCode",
 		type: String,
-		description: "The short code to redirect (alphanumeric, 3-20 characters)",
+		description:
+			"The short code to redirect (alphanumeric with hyphens/underscores, 3-20 characters)",
 		example: "abc123",
 	})
 	@ApiResponse({

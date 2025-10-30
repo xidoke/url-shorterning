@@ -39,13 +39,16 @@ async function metricsCalculator(gitData, draftData, options) {
 
 	// Count commits by author
 	for (const commit of gitData.commits) {
-		metrics.commits.byAuthor[commit.author] = (metrics.commits.byAuthor[commit.author] || 0) + 1;
+		metrics.commits.byAuthor[commit.author] =
+			(metrics.commits.byAuthor[commit.author] || 0) + 1;
 	}
 
 	// Count DRAFT items by type and priority
 	for (const item of draftData.items) {
-		metrics.draft.itemsByType[item.type] = (metrics.draft.itemsByType[item.type] || 0) + 1;
-		metrics.draft.itemsByPriority[item.priority] = (metrics.draft.itemsByPriority[item.priority] || 0) + 1;
+		metrics.draft.itemsByType[item.type] =
+			(metrics.draft.itemsByType[item.type] || 0) + 1;
+		metrics.draft.itemsByPriority[item.priority] =
+			(metrics.draft.itemsByPriority[item.priority] || 0) + 1;
 	}
 
 	// Calculate velocity
@@ -56,7 +59,9 @@ async function metricsCalculator(gitData, draftData, options) {
 
 		metrics.velocity.commitsPerDay = (gitData.commits.length / days).toFixed(1);
 		metrics.velocity.filesPerCommit =
-			gitData.commits.length > 0 ? (gitData.stats.filesChanged / gitData.commits.length).toFixed(1) : 0;
+			gitData.commits.length > 0
+				? (gitData.stats.filesChanged / gitData.commits.length).toFixed(1)
+				: 0;
 	}
 
 	return metrics;

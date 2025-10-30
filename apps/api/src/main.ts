@@ -114,7 +114,9 @@ async function bootstrap() {
 			customCss: ".swagger-ui .topbar { display: none }", // Hide Swagger default topbar
 		});
 
-		logger.log(`📚 Swagger documentation available at: http://${host}:${port}/docs`);
+		logger.log(
+			`📚 Swagger documentation available at: http://${host}:${port}/docs`,
+		);
 	} else {
 		logger.log("📚 Swagger documentation disabled in production");
 	}

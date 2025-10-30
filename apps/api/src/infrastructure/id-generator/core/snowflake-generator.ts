@@ -38,7 +38,7 @@ export class SnowflakeGenerator {
 	 * @throws {Error} When sequence overflows (>1024 IDs per millisecond) - caller should retry
 	 */
 	generateId(): bigint {
-		let timestamp = BigInt(Date.now()) - BigInt(this.EPOCH);
+		const timestamp = BigInt(Date.now()) - BigInt(this.EPOCH);
 
 		if (timestamp === this.lastTimestamp) {
 			// Same millisecond - increment sequence

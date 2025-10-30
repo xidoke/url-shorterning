@@ -16,21 +16,24 @@
  *   --help           Show help
  */
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { linkChecker } from './lib/link-checker.js';
-import { dateValidator } from './lib/date-validator.js';
-import { draftValidator } from './lib/draft-validator.js';
-import { analyzer } from './lib/analyzer.js';
+import fs from "node:fs";
+import path from "node:path";
+import { analyzer } from "./lib/analyzer.js";
+import { dateValidator } from "./lib/date-validator.js";
+import { draftValidator } from "./lib/draft-validator.js";
+import { linkChecker } from "./lib/link-checker.js";
 
 // Parse CLI arguments
 const args = process.argv.slice(2);
 const options = {
-	verbose: args.includes('--verbose'),
-	fix: args.includes('--fix'),
-	json: args.includes('--json'),
-	threshold: Number.parseInt(args.find((arg) => arg.startsWith('--threshold='))?.split('=')[1] || '14', 10),
-	help: args.includes('--help'),
+	verbose: args.includes("--verbose"),
+	fix: args.includes("--fix"),
+	json: args.includes("--json"),
+	threshold: Number.parseInt(
+		args.find((arg) => arg.startsWith("--threshold="))?.split("=")[1] || "14",
+		10,
+	),
+	help: args.includes("--help"),
 };
 
 if (options.help) {
@@ -70,8 +73,8 @@ Examples:
 	const startTime = Date.now();
 
 	if (!options.json) {
-		console.log('🔍 docs-consistency-checker Agent');
-		console.log('='.repeat(50));
+		console.log("🔍 docs-consistency-checker Agent");
+		console.log("=".repeat(50));
 		console.log();
 	}
 
@@ -92,21 +95,22 @@ Examples:
 		};
 
 		// Get docs directory
-		const docsDir = path.join(process.cwd(), 'docs');
+		const docsDir = path.join(process.cwd(), "docs");
 
 		if (!fs.existsSync(docsDir)) {
 			throw new Error(`Docs directory not found: ${docsDir}`);
 		}
 
 		// Step 1: Validate links
-		if (!options.json && options.verbose) console.log('📎 Checking links...');
+		if (!options.json && options.verbose) console.log("📎 Checking links...");
 		const linkResults = await linkChecker(docsDir, options);
 		results.errors.push(...linkResults.errors);
 		results.warnings.push(...linkResults.warnings);
 		results.stats.brokenLinks = linkResults.errors.length;
 
 		// Step 2: Validate dates
-		if (!options.json && options.verbose) console.log('📅 Checking freshness...');
+		if (!options.json && options.verbose)
+			console.log("📅 Checking freshness...");
 		const dateResults = await dateValidator(docsDir, options);
 		results.warnings.push(...dateResults.warnings);
 		results.info.push(...dateResults.info);
@@ -114,13 +118,15 @@ Examples:
 		results.stats.totalFiles = dateResults.totalFiles;
 
 		// Step 3: Validate DRAFT.md
-		if (!options.json && options.verbose) console.log('📋 Checking DRAFT.md...');
+		if (!options.json && options.verbose)
+			console.log("📋 Checking DRAFT.md...");
 		const draftResults = await draftValidator(docsDir, options);
 		results.errors.push(...draftResults.errors);
 		results.warnings.push(...draftResults.warnings);
 
 		// Step 4: Analyze for inconsistencies
-		if (!options.json && options.verbose) console.log('🔬 Analyzing consistency...');
+		if (!options.json && options.verbose)
+			console.log("🔬 Analyzing consistency...");
 		const analysisResults = await analyzer(docsDir, options);
 		results.warnings.push(...analysisResults.warnings);
 		results.info.push(...analysisResults.info);
@@ -131,7 +137,9 @@ Examples:
 		const duration = ((endTime - startTime) / 1000).toFixed(2);
 
 		if (options.json) {
-			console.log(JSON.stringify({ ...results, duration: `${duration}s` }, null, 2));
+			console.log(
+				JSON.stringify({ ...results, duration: `${duration}s` }, null, 2),
+			);
 		} else {
 			printResults(results, duration);
 		}
@@ -141,9 +149,11 @@ Examples:
 		process.exit(exitCode);
 	} catch (error) {
 		if (options.json) {
-			console.error(JSON.stringify({ error: error.message, stack: error.stack }, null, 2));
+			console.error(
+				JSON.stringify({ error: error.message, stack: error.stack }, null, 2),
+			);
 		} else {
-			console.error('❌ Error:', error.message);
+			console.error("❌ Error:", error.message);
 			if (options.verbose) {
 				console.error(error.stack);
 			}
@@ -157,22 +167,24 @@ Examples:
  */
 function printResults(results, duration) {
 	console.log();
-	console.log('='.repeat(50));
-	console.log('📊 Results Summary');
-	console.log('='.repeat(50));
+	console.log("=".repeat(50));
+	console.log("📊 Results Summary");
+	console.log("=".repeat(50));
 	console.log();
 
 	// Stats
-	console.log('Statistics:');
+	console.log("Statistics:");
 	console.log(`  Total files scanned: ${results.stats.totalFiles}`);
-	console.log(`  Stale files (>${results.options.threshold} days): ${results.stats.staleFiles}`);
+	console.log(
+		`  Stale files (>${results.options.threshold} days): ${results.stats.staleFiles}`,
+	);
 	console.log(`  Broken links: ${results.stats.brokenLinks}`);
 	console.log(`  Inconsistencies found: ${results.stats.inconsistencies}`);
 	console.log();
 
 	// Status
 	const totalIssues = results.errors.length + results.warnings.length;
-	let status = '✅ PASS';
+	let status = "✅ PASS";
 	if (results.errors.length > 0) {
 		status = `❌ FAIL (${results.errors.length} errors)`;
 	} else if (results.warnings.length > 0) {
@@ -185,10 +197,10 @@ function printResults(results, duration) {
 
 	// Errors
 	if (results.errors.length > 0) {
-		console.log('❌ Errors (Must Fix):');
-		console.log('-'.repeat(50));
+		console.log("❌ Errors (Must Fix):");
+		console.log("-".repeat(50));
 		for (const error of results.errors) {
-			console.log(`  ${error.severity || 'ERROR'}: ${error.message}`);
+			console.log(`  ${error.severity || "ERROR"}: ${error.message}`);
 			if (error.file) console.log(`    File: ${error.file}`);
 			if (error.line) console.log(`    Line: ${error.line}`);
 			if (error.suggestion) console.log(`    Suggestion: ${error.suggestion}`);
@@ -198,21 +210,22 @@ function printResults(results, duration) {
 
 	// Warnings
 	if (results.warnings.length > 0) {
-		console.log('⚠️  Warnings (Should Fix):');
-		console.log('-'.repeat(50));
+		console.log("⚠️  Warnings (Should Fix):");
+		console.log("-".repeat(50));
 		for (const warning of results.warnings) {
-			console.log(`  ${warning.severity || 'WARNING'}: ${warning.message}`);
+			console.log(`  ${warning.severity || "WARNING"}: ${warning.message}`);
 			if (warning.file) console.log(`    File: ${warning.file}`);
 			if (warning.line) console.log(`    Line: ${warning.line}`);
-			if (warning.suggestion) console.log(`    Suggestion: ${warning.suggestion}`);
+			if (warning.suggestion)
+				console.log(`    Suggestion: ${warning.suggestion}`);
 			console.log();
 		}
 	}
 
 	// Info (only in verbose mode)
 	if (results.options.verbose && results.info.length > 0) {
-		console.log('ℹ️  Info:');
-		console.log('-'.repeat(50));
+		console.log("ℹ️  Info:");
+		console.log("-".repeat(50));
 		for (const info of results.info) {
 			console.log(`  ${info.message}`);
 			if (info.file) console.log(`    File: ${info.file}`);
@@ -222,21 +235,23 @@ function printResults(results, duration) {
 
 	// Recommendations
 	if (totalIssues > 0) {
-		console.log('💡 Recommendations:');
-		console.log('-'.repeat(50));
+		console.log("💡 Recommendations:");
+		console.log("-".repeat(50));
 		if (results.stats.staleFiles > 0) {
 			console.log('  1. Update stale docs or add "Status: Current" badge');
 		}
 		if (results.stats.brokenLinks > 0) {
-			console.log('  2. Fix broken links or remove invalid references');
+			console.log("  2. Fix broken links or remove invalid references");
 		}
 		if (results.stats.inconsistencies > 0) {
-			console.log('  3. Resolve inconsistencies (sprint status, cross-references)');
+			console.log(
+				"  3. Resolve inconsistencies (sprint status, cross-references)",
+			);
 		}
 		console.log();
 	}
 
-	console.log('='.repeat(50));
-	console.log('✅ docs-consistency-checker complete');
-	console.log('='.repeat(50));
+	console.log("=".repeat(50));
+	console.log("✅ docs-consistency-checker complete");
+	console.log("=".repeat(50));
 }

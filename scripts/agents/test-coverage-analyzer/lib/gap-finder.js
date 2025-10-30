@@ -4,7 +4,7 @@
  * Identifies files and functions with coverage below threshold.
  */
 
-import path from 'node:path';
+import path from "node:path";
 
 /**
  * Find test gaps
@@ -18,7 +18,11 @@ async function gapFinder(coverageData, options) {
 
 	for (const file of coverageData.files) {
 		// Skip files in node_modules or test files
-		if (file.path.includes('node_modules') || file.path.includes('.spec.') || file.path.includes('.test.')) {
+		if (
+			file.path.includes("node_modules") ||
+			file.path.includes(".spec.") ||
+			file.path.includes(".test.")
+		) {
 			continue;
 		}
 
@@ -44,7 +48,7 @@ async function gapFinder(coverageData, options) {
 					});
 
 					// Simplified method name (remove complex parts)
-					const simpleName = methodName.split('.').pop() || methodName;
+					const simpleName = methodName.split(".").pop() || methodName;
 					gap.untestedMethods.push(simpleName);
 				}
 			}

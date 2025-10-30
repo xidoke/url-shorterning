@@ -31,6 +31,7 @@ export class CreateLinkDto {
 	})
 	@IsOptional()
 	@IsString()
+	@MaxLength(SHORT_CODE.MAX_LENGTH) // Matches schema constraint
 	@Matches(
 		new RegExp(
 			`^[a-zA-Z0-9-_]{${SHORT_CODE.MIN_LENGTH},${SHORT_CODE.MAX_LENGTH}}$`,

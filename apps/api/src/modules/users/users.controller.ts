@@ -1,25 +1,31 @@
-import { Controller, Get, UseGuards, HttpCode, HttpStatus } from "@nestjs/common";
 import {
-	ApiTags,
-	ApiOperation,
+	Controller,
+	Get,
+	HttpCode,
+	HttpStatus,
+	UseGuards,
+} from "@nestjs/common";
+import {
 	ApiBearerAuth,
-	ApiOkResponse,
-	ApiUnauthorizedResponse,
 	ApiForbiddenResponse,
+	ApiOkResponse,
+	ApiOperation,
+	ApiTags,
+	ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { ResponseBuilder } from "@xidoke/api-standards";
 import {
 	Action,
-	AuthGuard,
 	type AuthenticatedUser,
+	AuthGuard,
 	CheckPolicies,
 	CurrentUser,
 } from "@xidoke/auth";
-import { UsersService } from "./users.service";
 import {
-	UserResponse,
 	ErrorResponse,
+	UserResponse,
 } from "../../infrastructure/api-docs/types/response-types";
+import { UsersService } from "./users.service";
 
 /**
  * Users Controller

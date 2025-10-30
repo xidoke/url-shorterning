@@ -15,9 +15,7 @@ describe("AppController (e2e)", () => {
 	});
 
 	it("/ (GET)", async () => {
-		const response = await request(app.getHttpServer())
-			.get("/")
-			.expect(200);
+		const response = await request(app.getHttpServer()).get("/").expect(200);
 
 		// Response should be wrapped in standard API format
 		expect(response.body).toMatchObject({

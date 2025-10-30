@@ -10,7 +10,7 @@
  * @param {object} options - Options object
  * @returns {Promise<Array>} - Prioritized gaps
  */
-async function prioritizer(gaps, options) {
+async function prioritizer(gaps, _options) {
 	const prioritizedGaps = gaps.map((gap) => {
 		const priority = calculatePriority(gap);
 		const reason = getPriorityReason(gap, priority);
@@ -49,39 +49,39 @@ function calculatePriority(gap) {
 	// - Files with many untested functions (>5)
 
 	const filePath = gap.file.toLowerCase();
-	const isService = filePath.includes('.service.');
-	const isRepository = filePath.includes('.repository.');
-	const isController = filePath.includes('.controller.');
-	const isGuard = filePath.includes('.guard.');
-	const isInterceptor = filePath.includes('.interceptor.');
+	const isService = filePath.includes(".service.");
+	const isRepository = filePath.includes(".repository.");
+	const isController = filePath.includes(".controller.");
+	const isGuard = filePath.includes(".guard.");
+	const isInterceptor = filePath.includes(".interceptor.");
 
 	// Critical files (services, repositories, guards)
 	if ((isService || isRepository || isGuard) && gap.coverage < 70) {
-		return 'HIGH';
+		return "HIGH";
 	}
 
 	// Many untested functions
 	if (gap.untestedFunctions.length > 5) {
-		return 'HIGH';
+		return "HIGH";
 	}
 
 	// Medium coverage gaps in critical files
 	if ((isService || isRepository) && gap.coverage < 80) {
-		return 'MEDIUM';
+		return "MEDIUM";
 	}
 
 	// Controllers with low coverage
 	if (isController && gap.coverage < 60) {
-		return 'MEDIUM';
+		return "MEDIUM";
 	}
 
 	// Interceptors with low coverage
 	if (isInterceptor && gap.coverage < 70) {
-		return 'MEDIUM';
+		return "MEDIUM";
 	}
 
 	// Everything else is LOW priority
-	return 'LOW';
+	return "LOW";
 }
 
 /**
@@ -92,26 +92,26 @@ function calculatePriority(gap) {
  */
 function getPriorityReason(gap, priority) {
 	const filePath = gap.file.toLowerCase();
-	const isService = filePath.includes('.service.');
-	const isRepository = filePath.includes('.repository.');
-	const isController = filePath.includes('.controller.');
-	const isGuard = filePath.includes('.guard.');
+	const isService = filePath.includes(".service.");
+	const isRepository = filePath.includes(".repository.");
+	const isController = filePath.includes(".controller.");
+	const isGuard = filePath.includes(".guard.");
 
-	if (priority === 'HIGH') {
-		if (isService) return 'Critical service with low coverage';
-		if (isRepository) return 'Critical repository with low coverage';
-		if (isGuard) return 'Security-critical guard with low coverage';
-		if (gap.untestedFunctions.length > 5) return 'Many untested functions';
-		return 'High-risk gap';
+	if (priority === "HIGH") {
+		if (isService) return "Critical service with low coverage";
+		if (isRepository) return "Critical repository with low coverage";
+		if (isGuard) return "Security-critical guard with low coverage";
+		if (gap.untestedFunctions.length > 5) return "Many untested functions";
+		return "High-risk gap";
 	}
 
-	if (priority === 'MEDIUM') {
-		if (isService || isRepository) return 'Business logic with medium coverage';
-		if (isController) return 'API endpoint with low coverage';
-		return 'Medium-risk gap';
+	if (priority === "MEDIUM") {
+		if (isService || isRepository) return "Business logic with medium coverage";
+		if (isController) return "API endpoint with low coverage";
+		return "Medium-risk gap";
 	}
 
-	return 'Non-critical file';
+	return "Non-critical file";
 }
 
 export { prioritizer };

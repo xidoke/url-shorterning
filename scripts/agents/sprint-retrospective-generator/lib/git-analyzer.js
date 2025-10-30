@@ -4,8 +4,8 @@
  * Analyzes git commits within sprint date range.
  */
 
-import { exec } from 'node:child_process';
-import { promisify } from 'node:util';
+import { exec } from "node:child_process";
+import { promisify } from "node:util";
 
 const execAsync = promisify(exec);
 
@@ -41,15 +41,15 @@ async function gitAnalyzer(startDate, endDate, options) {
 			return data;
 		}
 
-		const commitLines = commitLog.trim().split('\n');
+		const commitLines = commitLog.trim().split("\n");
 
 		for (const line of commitLines) {
-			const [hash, author, email, date, ...messageParts] = line.split('|');
-			const message = messageParts.join('|');
+			const [hash, author, email, date, ...messageParts] = line.split("|");
+			const message = messageParts.join("|");
 
 			// Parse conventional commit type
 			const typeMatch = message.match(/^(\w+)(\([\w-]+\))?:/);
-			const type = typeMatch ? typeMatch[1] : 'other';
+			const type = typeMatch ? typeMatch[1] : "other";
 
 			// Track type
 			data.types[type] = (data.types[type] || 0) + 1;
@@ -59,13 +59,17 @@ async function gitAnalyzer(startDate, endDate, options) {
 
 			// Get commit stats
 			try {
-				const { stdout: stats } = await execAsync(`git show --stat --format="" ${hash}`);
-				const statsMatch = stats.match(/(\d+) files? changed(?:, (\d+) insertions?)?(?:, (\d+) deletions?)?/);
+				const { stdout: stats } = await execAsync(
+					`git show --stat --format="" ${hash}`,
+				);
+				const statsMatch = stats.match(
+					/(\d+) files? changed(?:, (\d+) insertions?)?(?:, (\d+) deletions?)?/,
+				);
 
 				if (statsMatch) {
-					const filesChanged = Number.parseInt(statsMatch[1] || '0', 10);
-					const insertions = Number.parseInt(statsMatch[2] || '0', 10);
-					const deletions = Number.parseInt(statsMatch[3] || '0', 10);
+					const filesChanged = Number.parseInt(statsMatch[1] || "0", 10);
+					const insertions = Number.parseInt(statsMatch[2] || "0", 10);
+					const deletions = Number.parseInt(statsMatch[3] || "0", 10);
 
 					data.stats.filesChanged += filesChanged;
 					data.stats.insertions += insertions;

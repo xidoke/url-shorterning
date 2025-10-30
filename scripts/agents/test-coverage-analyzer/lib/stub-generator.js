@@ -4,8 +4,8 @@
  * Generates test skeleton code for untested functions.
  */
 
-import fs from 'node:fs';
-import path from 'node:path';
+import fs from "node:fs";
+import path from "node:path";
 
 /**
  * Generate test stubs
@@ -13,8 +13,8 @@ import path from 'node:path';
  * @param {object} options - Options object
  * @returns {Promise<{files: Array, outputPath: string}>}
  */
-async function stubGenerator(gaps, options) {
-	const outputPath = path.join(process.cwd(), 'test-stubs');
+async function stubGenerator(gaps, _options) {
+	const outputPath = path.join(process.cwd(), "test-stubs");
 
 	// Create output directory
 	if (!fs.existsSync(outputPath)) {
@@ -24,7 +24,9 @@ async function stubGenerator(gaps, options) {
 	const generatedFiles = [];
 
 	// Generate stubs for high-priority gaps only (limit to top 5)
-	const highPriorityGaps = gaps.filter((g) => g.priority === 'HIGH').slice(0, 5);
+	const highPriorityGaps = gaps
+		.filter((g) => g.priority === "HIGH")
+		.slice(0, 5);
 
 	for (const gap of highPriorityGaps) {
 		if (gap.untestedFunctions.length === 0) continue;
@@ -33,7 +35,7 @@ async function stubGenerator(gaps, options) {
 		const stubFileName = generateStubFileName(gap.file);
 		const stubPath = path.join(outputPath, stubFileName);
 
-		fs.writeFileSync(stubPath, stubContent, 'utf-8');
+		fs.writeFileSync(stubPath, stubContent, "utf-8");
 		generatedFiles.push({
 			original: gap.file,
 			stub: stubFileName,
@@ -65,9 +67,9 @@ function generateStubFileName(sourceFile) {
 function generateStubContent(gap) {
 	const fileName = path.basename(gap.file, path.extname(gap.file));
 	const className = fileName
-		.split('.')
+		.split(".")
 		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-		.join('');
+		.join("");
 
 	let stubCode = `/**
  * Generated Test Stub
@@ -83,18 +85,18 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ${className} } from '../${fileName}';
 
 describe('${className}', () => {
-  let ${fileName.replace(/\./g, '')}: ${className};
+  let ${fileName.replace(/\./g, "")}: ${className};
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [${className}],
     }).compile();
 
-    ${fileName.replace(/\./g, '')} = module.get<${className}>(${className});
+    ${fileName.replace(/\./g, "")} = module.get<${className}>(${className});
   });
 
   it('should be defined', () => {
-    expect(${fileName.replace(/\./g, '')}).toBeDefined();
+    expect(${fileName.replace(/\./g, "")}).toBeDefined();
   });
 
 `;
@@ -102,7 +104,7 @@ describe('${className}', () => {
 	// Generate test stubs for each untested function
 	for (const func of gap.untestedFunctions.slice(0, 5)) {
 		// Limit to first 5 functions
-		const methodName = func.name.split('.').pop() || func.name;
+		const methodName = func.name.split(".").pop() || func.name;
 		const testName = generateTestName(methodName);
 
 		stubCode += `  // TODO: Implement test for ${methodName}() (line ${func.line})\n`;
@@ -111,7 +113,7 @@ describe('${className}', () => {
 		stubCode += `    // const input = ...;\n`;
 		stubCode += `    \n`;
 		stubCode += `    // Act\n`;
-		stubCode += `    // const result = await ${fileName.replace(/\./g, '')}.${methodName}(input);\n`;
+		stubCode += `    // const result = await ${fileName.replace(/\./g, "")}.${methodName}(input);\n`;
 		stubCode += `    \n`;
 		stubCode += `    // Assert\n`;
 		stubCode += `    // expect(result).toBe(...);\n`;
@@ -137,7 +139,7 @@ function generateTestName(methodName) {
 	// Convert camelCase to readable test name
 	// e.g., getUserById -> "should get user by id"
 
-	const words = methodName.replace(/([A-Z])/g, ' $1').toLowerCase();
+	const words = methodName.replace(/([A-Z])/g, " $1").toLowerCase();
 	return `should ${words.trim()}`;
 }
 

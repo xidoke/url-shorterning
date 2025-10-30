@@ -196,19 +196,19 @@ describe("RefreshTokenService", () => {
 			const deviceInfo = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)";
 			const ipAddress = "192.168.1.100";
 
-		prismaMock.refreshToken.count.mockResolvedValue(0);
-		prismaMock.refreshToken.create.mockResolvedValue({
-			id: BigInt("1"),
-			token: "hashed-token",
-			userId,
-			expiresAt: new Date(),
-			deviceInfo,
-			ipAddress,
-			createdAt: new Date(),
-			lastUsedAt: null,
-			revokedAt: null,
-			replacedBy: null,
-		} as any);
+			prismaMock.refreshToken.count.mockResolvedValue(0);
+			prismaMock.refreshToken.create.mockResolvedValue({
+				id: BigInt("1"),
+				token: "hashed-token",
+				userId,
+				expiresAt: new Date(),
+				deviceInfo,
+				ipAddress,
+				createdAt: new Date(),
+				lastUsedAt: null,
+				revokedAt: null,
+				replacedBy: null,
+			} as any);
 
 			await service.create(userId, tier, deviceInfo, ipAddress);
 
@@ -250,18 +250,18 @@ describe("RefreshTokenService", () => {
 				revokedAt: new Date(),
 				replacedBy: null,
 			} as any);
-		prismaMock.refreshToken.create.mockResolvedValue({
-			id: BigInt("1"),
-			token: "new-token",
-			userId,
-			expiresAt: new Date(),
-			deviceInfo: null,
-			ipAddress: null,
-			createdAt: new Date(),
-			lastUsedAt: null,
-			revokedAt: null,
-			replacedBy: null,
-		} as any);
+			prismaMock.refreshToken.create.mockResolvedValue({
+				id: BigInt("1"),
+				token: "new-token",
+				userId,
+				expiresAt: new Date(),
+				deviceInfo: null,
+				ipAddress: null,
+				createdAt: new Date(),
+				lastUsedAt: null,
+				revokedAt: null,
+				replacedBy: null,
+			} as any);
 
 			await service.create(userId, tier);
 
@@ -302,18 +302,18 @@ describe("RefreshTokenService", () => {
 				revokedAt: new Date(),
 				replacedBy: null,
 			} as any);
-		prismaMock.refreshToken.create.mockResolvedValue({
-			id: BigInt("1"),
-			token: "new-token",
-			userId,
-			expiresAt: new Date(),
-			deviceInfo: null,
-			ipAddress: null,
-			createdAt: new Date(),
-			lastUsedAt: null,
-			revokedAt: null,
-			replacedBy: null,
-		} as any);
+			prismaMock.refreshToken.create.mockResolvedValue({
+				id: BigInt("1"),
+				token: "new-token",
+				userId,
+				expiresAt: new Date(),
+				deviceInfo: null,
+				ipAddress: null,
+				createdAt: new Date(),
+				lastUsedAt: null,
+				revokedAt: null,
+				replacedBy: null,
+			} as any);
 
 			await service.create(userId, tier);
 
@@ -326,18 +326,18 @@ describe("RefreshTokenService", () => {
 
 			// Has 9 sessions, should not revoke
 			prismaMock.refreshToken.count.mockResolvedValue(9);
-		prismaMock.refreshToken.create.mockResolvedValue({
-			id: BigInt("1"),
-			token: "new-token",
-			userId,
-			expiresAt: new Date(),
-			deviceInfo: null,
-			ipAddress: null,
-			createdAt: new Date(),
-			lastUsedAt: null,
-			revokedAt: null,
-			replacedBy: null,
-		} as any);
+			prismaMock.refreshToken.create.mockResolvedValue({
+				id: BigInt("1"),
+				token: "new-token",
+				userId,
+				expiresAt: new Date(),
+				deviceInfo: null,
+				ipAddress: null,
+				createdAt: new Date(),
+				lastUsedAt: null,
+				revokedAt: null,
+				replacedBy: null,
+			} as any);
 
 			await service.create(userId, tier);
 
@@ -509,9 +509,9 @@ describe("RefreshTokenService", () => {
 				], // For findTokenByPlainText (new token)
 			];
 
-		prismaMock.refreshToken.findMany.mockImplementation(() =>
-			Promise.resolve(findManyCalls.shift() || []) as any,
-		);
+			prismaMock.refreshToken.findMany.mockImplementation(
+				() => Promise.resolve(findManyCalls.shift() || []) as any,
+			);
 
 			// Mock update for lastUsedAt during validate
 			prismaMock.refreshToken.update.mockResolvedValue({} as any);
@@ -519,18 +519,18 @@ describe("RefreshTokenService", () => {
 			// Mock count and create for new token
 			prismaMock.refreshToken.count.mockResolvedValue(0);
 			const newHashedToken = "new-hashed-token";
-		prismaMock.refreshToken.create.mockResolvedValue({
-			id: BigInt("2"),
-			token: newHashedToken,
-			userId,
-			expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-			deviceInfo: null,
-			ipAddress: null,
-			createdAt: new Date(),
-			lastUsedAt: null,
-			revokedAt: null,
-			replacedBy: null,
-		} as any);
+			prismaMock.refreshToken.create.mockResolvedValue({
+				id: BigInt("2"),
+				token: newHashedToken,
+				userId,
+				expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+				deviceInfo: null,
+				ipAddress: null,
+				createdAt: new Date(),
+				lastUsedAt: null,
+				revokedAt: null,
+				replacedBy: null,
+			} as any);
 
 			const newToken = await service.rotate(oldPlainToken);
 
@@ -625,18 +625,18 @@ describe("RefreshTokenService", () => {
 			]);
 			prismaMock.refreshToken.update.mockResolvedValue({} as any);
 			prismaMock.refreshToken.count.mockResolvedValue(0);
-		prismaMock.refreshToken.create.mockResolvedValue({
-			id: BigInt("2"),
-			token: "new-token",
-			userId,
-			expiresAt: new Date(),
-			deviceInfo,
-			ipAddress,
-			createdAt: new Date(),
-			lastUsedAt: null,
-			revokedAt: null,
-			replacedBy: null,
-		} as any);
+			prismaMock.refreshToken.create.mockResolvedValue({
+				id: BigInt("2"),
+				token: "new-token",
+				userId,
+				expiresAt: new Date(),
+				deviceInfo,
+				ipAddress,
+				createdAt: new Date(),
+				lastUsedAt: null,
+				revokedAt: null,
+				replacedBy: null,
+			} as any);
 
 			await service.rotate(oldPlainToken, deviceInfo, ipAddress);
 
@@ -655,20 +655,20 @@ describe("RefreshTokenService", () => {
 			const hashedToken = await bcrypt.hash(plainToken, 10);
 			const tokenId = BigInt("1");
 
-		prismaMock.refreshToken.findMany.mockResolvedValue([
-			{
-				id: tokenId,
-				token: hashedToken,
-				userId: BigInt("12345"),
-				expiresAt: new Date(),
-				deviceInfo: null,
-				ipAddress: null,
-				createdAt: new Date(),
-				lastUsedAt: null,
-				revokedAt: null,
-				replacedBy: null,
-			} as any,
-		]);
+			prismaMock.refreshToken.findMany.mockResolvedValue([
+				{
+					id: tokenId,
+					token: hashedToken,
+					userId: BigInt("12345"),
+					expiresAt: new Date(),
+					deviceInfo: null,
+					ipAddress: null,
+					createdAt: new Date(),
+					lastUsedAt: null,
+					revokedAt: null,
+					replacedBy: null,
+				} as any,
+			]);
 			prismaMock.refreshToken.update.mockResolvedValue({} as any);
 
 			await service.revoke(plainToken);
@@ -722,18 +722,18 @@ describe("RefreshTokenService", () => {
 			const tier: UserTier = "FREE";
 
 			prismaMock.refreshToken.count.mockResolvedValue(0);
-		prismaMock.refreshToken.create.mockResolvedValue({
-			id: BigInt("1"),
-			token: "token",
-			userId,
-			expiresAt: new Date(),
-			deviceInfo: null,
-			ipAddress: null,
-			createdAt: new Date(),
-			lastUsedAt: null,
-			revokedAt: null,
-			replacedBy: null,
-		} as any);
+			prismaMock.refreshToken.create.mockResolvedValue({
+				id: BigInt("1"),
+				token: "token",
+				userId,
+				expiresAt: new Date(),
+				deviceInfo: null,
+				ipAddress: null,
+				createdAt: new Date(),
+				lastUsedAt: null,
+				revokedAt: null,
+				replacedBy: null,
+			} as any);
 
 			const token = await service.create(userId, tier);
 			expect(token).toBeDefined();
@@ -744,18 +744,18 @@ describe("RefreshTokenService", () => {
 			const tier: UserTier = "FREE";
 
 			prismaMock.refreshToken.count.mockResolvedValue(0);
-		prismaMock.refreshToken.create.mockResolvedValue({
-			id: BigInt("1"),
-			token: "token",
-			userId,
-			expiresAt: new Date(),
-			deviceInfo: null,
-			ipAddress: null,
-			createdAt: new Date(),
-			lastUsedAt: null,
-			revokedAt: null,
-			replacedBy: null,
-		} as any);
+			prismaMock.refreshToken.create.mockResolvedValue({
+				id: BigInt("1"),
+				token: "token",
+				userId,
+				expiresAt: new Date(),
+				deviceInfo: null,
+				ipAddress: null,
+				createdAt: new Date(),
+				lastUsedAt: null,
+				revokedAt: null,
+				replacedBy: null,
+			} as any);
 
 			await service.create(userId, tier);
 

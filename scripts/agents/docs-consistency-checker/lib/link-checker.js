@@ -4,8 +4,8 @@
  * Validates markdown links (internal & external) in documentation files.
  */
 
-import fs from 'node:fs';
-import path from 'node:path';
+import fs from "node:fs";
+import path from "node:path";
 
 /**
  * Check all links in documentation
@@ -13,7 +13,7 @@ import path from 'node:path';
  * @param {object} options - Options object
  * @returns {Promise<{errors: Array, warnings: Array}>}
  */
-async function linkChecker(docsDir, options) {
+async function linkChecker(docsDir, _options) {
 	const errors = [];
 	const warnings = [];
 
@@ -21,7 +21,7 @@ async function linkChecker(docsDir, options) {
 	const mdFiles = findMarkdownFiles(docsDir);
 
 	for (const file of mdFiles) {
-		const content = fs.readFileSync(file, 'utf-8');
+		const content = fs.readFileSync(file, "utf-8");
 		const relativePath = path.relative(process.cwd(), file);
 
 		// Extract markdown links: [text](url)
@@ -31,16 +31,16 @@ async function linkChecker(docsDir, options) {
 		while ((match = linkRegex.exec(content)) !== null) {
 			const linkText = match[1];
 			const linkUrl = match[2];
-			const lineNumber = content.substring(0, match.index).split('\n').length;
+			const lineNumber = content.substring(0, match.index).split("\n").length;
 
 			// Skip external links (http/https) - would need network check
-			if (linkUrl.startsWith('http://') || linkUrl.startsWith('https://')) {
+			if (linkUrl.startsWith("http://") || linkUrl.startsWith("https://")) {
 				// Could implement external link checking here with fetch
 				continue;
 			}
 
 			// Skip anchors (#section)
-			if (linkUrl.startsWith('#')) {
+			if (linkUrl.startsWith("#")) {
 				continue;
 			}
 
@@ -49,7 +49,7 @@ async function linkChecker(docsDir, options) {
 
 			if (!fs.existsSync(linkedFile)) {
 				errors.push({
-					severity: 'ERROR',
+					severity: "ERROR",
 					message: `Broken link: [${linkText}](${linkUrl})`,
 					file: relativePath,
 					line: lineNumber,
@@ -77,13 +77,13 @@ function findMarkdownFiles(dir) {
 			const fullPath = path.join(currentDir, entry.name);
 
 			// Skip node_modules, .git, etc.
-			if (entry.name.startsWith('.') || entry.name === 'node_modules') {
+			if (entry.name.startsWith(".") || entry.name === "node_modules") {
 				continue;
 			}
 
 			if (entry.isDirectory()) {
 				walk(fullPath);
-			} else if (entry.isFile() && entry.name.endsWith('.md')) {
+			} else if (entry.isFile() && entry.name.endsWith(".md")) {
 				files.push(fullPath);
 			}
 		}
@@ -103,7 +103,7 @@ function resolveLink(sourceFile, linkUrl) {
 	const sourceDir = path.dirname(sourceFile);
 
 	// Remove anchor if present
-	const urlWithoutAnchor = linkUrl.split('#')[0];
+	const urlWithoutAnchor = linkUrl.split("#")[0];
 
 	// Resolve relative path
 	return path.resolve(sourceDir, urlWithoutAnchor);

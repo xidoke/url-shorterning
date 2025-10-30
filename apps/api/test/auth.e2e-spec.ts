@@ -1,6 +1,7 @@
 import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import type { App } from "supertest/types";
+import { PrismaService } from "../src/infrastructure/database/prisma.service";
 import {
 	authHeader,
 	createAuthenticatedUser,
@@ -57,7 +58,9 @@ describe("Auth Module (e2e)", () => {
 			});
 
 			// Verify tokens exist
-			expect(response.body.data.accessToken).toMatch(/^[\w-]+\.[\w-]+\.[\w-]+$/);
+			expect(response.body.data.accessToken).toMatch(
+				/^[\w-]+\.[\w-]+\.[\w-]+$/,
+			);
 			expect(response.body.data.refreshToken).toBeTruthy();
 			expect(typeof response.body.data.refreshToken).toBe("string");
 		});
@@ -276,11 +279,49 @@ describe("Auth Module (e2e)", () => {
 			expect(response.body.detail).toMatch(/invalid/i);
 		});
 
+		it("should reject refresh with invalid token format", async () => {
+			const response = await request(app.getHttpServer())
+				.post("/auth/refresh")
+				.send({ refreshToken: "not-a-valid-token-format" })
+				.expect(401);
+
+			expect(response.body.code).toBe("auth.invalid_credentials");
+		});
+
+		it("should reject refresh with missing refreshToken field", async () => {
+			const response = await request(app.getHttpServer())
+				.post("/auth/refresh")
+				.send({})
+				.expect(400);
+
+			expect(response.body.code).toBe("validation.failed");
+			expect(response.body.detail).toMatch(/refreshToken/i);
+		});
+
+		it("should reject expired refresh token", async () => {
+			const { refreshToken, user } = await createAuthenticatedUser(app);
+
+			// Manually expire the token in database
+			const prisma = app.get(PrismaService);
+			await prisma.refreshToken.updateMany({
+				where: { userId: BigInt(user.id) },
+				data: { expiresAt: new Date(Date.now() - 86400000) }, // 1 day ago
+			});
+
+			// Try to refresh with expired token
+			const response = await request(app.getHttpServer())
+				.post("/auth/refresh")
+				.send({ refreshToken })
+				.expect(401);
+
+			expect(response.body.code).toBe("auth.invalid_credentials");
+		});
+
 		it("should reject refresh with reused token (token rotation)", async () => {
 			const { refreshToken } = await createAuthenticatedUser(app);
 
 			// Use refresh token once
-			const firstRefresh = await request(app.getHttpServer())
+			const _firstRefresh = await request(app.getHttpServer())
 				.post("/auth/refresh")
 				.send({ refreshToken })
 				.expect(200);
@@ -293,6 +334,39 @@ describe("Auth Module (e2e)", () => {
 
 			expect(response.body.code).toBe("auth.insufficient_permissions");
 			expect(response.body.detail).toMatch(/revoked|token reuse/i);
+		});
+
+		it("should detect token reuse and invalidate family", async () => {
+			const user = generateTestUser();
+			const { refreshToken: token1 } = await createAuthenticatedUser(app, user);
+			const { refreshToken: token2 } = await loginUser(
+				app,
+				user.email,
+				user.password,
+			);
+
+			// Use token1 to refresh - gets new tokens
+			const _refresh1 = await request(app.getHttpServer())
+				.post("/auth/refresh")
+				.send({ refreshToken: token1 })
+				.expect(200);
+
+			// Try to reuse token1 again (simulating token theft)
+			const reuseResponse = await request(app.getHttpServer())
+				.post("/auth/refresh")
+				.send({ refreshToken: token1 })
+				.expect(403);
+
+			expect(reuseResponse.body.code).toBe("auth.insufficient_permissions");
+			expect(reuseResponse.body.detail).toMatch(/token reuse/i);
+
+			// Verify that token2 (same family) is also invalidated
+			const token2Response = await request(app.getHttpServer())
+				.post("/auth/refresh")
+				.send({ refreshToken: token2 })
+				.expect(401);
+
+			expect(token2Response.body.code).toBe("auth.invalid_credentials");
 		});
 
 		it("should enforce rate limiting (10 per 15 minutes)", async () => {
@@ -321,8 +395,7 @@ describe("Auth Module (e2e)", () => {
 
 	describe("POST /auth/logout", () => {
 		it("should logout successfully", async () => {
-			const { accessToken, refreshToken } =
-				await createAuthenticatedUser(app);
+			const { accessToken, refreshToken } = await createAuthenticatedUser(app);
 
 			const response = await request(app.getHttpServer())
 				.post("/auth/logout")
@@ -355,6 +428,38 @@ describe("Auth Module (e2e)", () => {
 				.set(authHeader("invalid.token.here"))
 				.send({ refreshToken: "some.token.here" })
 				.expect(401);
+		});
+
+		it("should reject logout with already logged out token", async () => {
+			const { accessToken, refreshToken } = await createAuthenticatedUser(app);
+
+			// Logout once
+			await request(app.getHttpServer())
+				.post("/auth/logout")
+				.set(authHeader(accessToken))
+				.send({ refreshToken })
+				.expect(200);
+
+			// Try to logout again with same token
+			const response = await request(app.getHttpServer())
+				.post("/auth/logout")
+				.set(authHeader(accessToken))
+				.send({ refreshToken })
+				.expect(401);
+
+			expect(response.body.code).toBe("auth.invalid_credentials");
+		});
+
+		it("should reject logout with invalid refresh token", async () => {
+			const { accessToken } = await createAuthenticatedUser(app);
+
+			const response = await request(app.getHttpServer())
+				.post("/auth/logout")
+				.set(authHeader(accessToken))
+				.send({ refreshToken: "invalid.token.here" })
+				.expect(401);
+
+			expect(response.body.code).toBe("auth.invalid_credentials");
 		});
 	});
 
@@ -395,10 +500,58 @@ describe("Auth Module (e2e)", () => {
 				.expect(401);
 		});
 
-		it("should require authentication", async () => {
+		it("should invalidate all tokens for user", async () => {
+			const user = generateTestUser();
+			const tokens1 = await createAuthenticatedUser(app, user);
+			const tokens2 = await loginUser(app, user.email, user.password);
+			const tokens3 = await loginUser(app, user.email, user.password);
+
+			// Get count of active tokens before logout-all
+			const prisma = app.get(PrismaService);
+			const beforeCount = await prisma.refreshToken.count({
+				where: {
+					userId: BigInt(tokens1.user.id),
+					revokedAt: null,
+				},
+			});
+
+			expect(beforeCount).toBe(3);
+
+			// Logout all
 			await request(app.getHttpServer())
 				.post("/auth/logout-all")
+				.set(authHeader(tokens1.accessToken))
+				.expect(200);
+
+			// Verify all tokens are revoked
+			const afterCount = await prisma.refreshToken.count({
+				where: {
+					userId: BigInt(tokens1.user.id),
+					revokedAt: null,
+				},
+			});
+
+			expect(afterCount).toBe(0);
+
+			// All tokens should be invalid
+			await request(app.getHttpServer())
+				.post("/auth/refresh")
+				.send({ refreshToken: tokens1.refreshToken })
 				.expect(401);
+
+			await request(app.getHttpServer())
+				.post("/auth/refresh")
+				.send({ refreshToken: tokens2.refreshToken })
+				.expect(401);
+
+			await request(app.getHttpServer())
+				.post("/auth/refresh")
+				.send({ refreshToken: tokens3.refreshToken })
+				.expect(401);
+		});
+
+		it("should require authentication", async () => {
+			await request(app.getHttpServer()).post("/auth/logout-all").expect(401);
 		});
 	});
 

@@ -18,23 +18,27 @@
  *   --help           Show help
  */
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { gitAnalyzer } from './lib/git-analyzer.js';
-import { draftParser } from './lib/draft-parser.js';
-import { metricsCalculator } from './lib/metrics-calculator.js';
-import { generator } from './lib/generator.js';
+import fs from "node:fs";
+import path from "node:path";
+import { draftParser } from "./lib/draft-parser.js";
+import { generator } from "./lib/generator.js";
+import { gitAnalyzer } from "./lib/git-analyzer.js";
+import { metricsCalculator } from "./lib/metrics-calculator.js";
 
 // Parse CLI arguments
 const args = process.argv.slice(2);
 const options = {
-	verbose: args.includes('--verbose'),
-	json: args.includes('--json'),
-	sprint: args.find((arg) => arg.startsWith('--sprint='))?.split('=')[1] || null,
-	startDate: args.find((arg) => arg.startsWith('--start-date='))?.split('=')[1] || null,
-	endDate: args.find((arg) => arg.startsWith('--end-date='))?.split('=')[1] || null,
-	output: args.find((arg) => arg.startsWith('--output='))?.split('=')[1] || null,
-	help: args.includes('--help'),
+	verbose: args.includes("--verbose"),
+	json: args.includes("--json"),
+	sprint:
+		args.find((arg) => arg.startsWith("--sprint="))?.split("=")[1] || null,
+	startDate:
+		args.find((arg) => arg.startsWith("--start-date="))?.split("=")[1] || null,
+	endDate:
+		args.find((arg) => arg.startsWith("--end-date="))?.split("=")[1] || null,
+	output:
+		args.find((arg) => arg.startsWith("--output="))?.split("=")[1] || null,
+	help: args.includes("--help"),
 };
 
 if (options.help) {
@@ -80,27 +84,32 @@ Examples:
 	const startTime = Date.now();
 
 	if (!options.json) {
-		console.log('🔍 sprint-retrospective-generator Agent');
-		console.log('='.repeat(50));
+		console.log("🔍 sprint-retrospective-generator Agent");
+		console.log("=".repeat(50));
 		console.log();
 	}
 
 	try {
 		// Validate required parameters
 		if (!options.startDate) {
-			throw new Error('--start-date is required. Use --help for usage.');
+			throw new Error("--start-date is required. Use --help for usage.");
 		}
 
 		// Default end date to today
 		if (!options.endDate) {
-			options.endDate = new Date().toISOString().split('T')[0];
+			options.endDate = new Date().toISOString().split("T")[0];
 		}
 
 		// Auto-detect sprint number if not provided
 		if (!options.sprint) {
-			const currentSprintPath = path.join(process.cwd(), 'docs', 'planning', 'current-sprint.md');
+			const currentSprintPath = path.join(
+				process.cwd(),
+				"docs",
+				"planning",
+				"current-sprint.md",
+			);
 			if (fs.existsSync(currentSprintPath)) {
-				const content = fs.readFileSync(currentSprintPath, 'utf-8');
+				const content = fs.readFileSync(currentSprintPath, "utf-8");
 				const match = content.match(/Sprint\s+(\d+)/i);
 				if (match) {
 					options.sprint = match[1];
@@ -109,28 +118,39 @@ Examples:
 		}
 
 		if (!options.sprint) {
-			throw new Error('Could not detect sprint number. Use --sprint=N explicitly.');
+			throw new Error(
+				"Could not detect sprint number. Use --sprint=N explicitly.",
+			);
 		}
 
 		if (!options.json && options.verbose) {
-			console.log(`📅 Sprint ${options.sprint}: ${options.startDate} to ${options.endDate}`);
+			console.log(
+				`📅 Sprint ${options.sprint}: ${options.startDate} to ${options.endDate}`,
+			);
 			console.log();
 		}
 
 		// Step 1: Analyze git history
-		if (!options.json && options.verbose) console.log('📊 Analyzing git history...');
-		const gitData = await gitAnalyzer(options.startDate, options.endDate, options);
+		if (!options.json && options.verbose)
+			console.log("📊 Analyzing git history...");
+		const gitData = await gitAnalyzer(
+			options.startDate,
+			options.endDate,
+			options,
+		);
 
 		// Step 2: Parse DRAFT.md
-		if (!options.json && options.verbose) console.log('📋 Parsing DRAFT.md...');
+		if (!options.json && options.verbose) console.log("📋 Parsing DRAFT.md...");
 		const draftData = await draftParser(options);
 
 		// Step 3: Calculate metrics
-		if (!options.json && options.verbose) console.log('📈 Calculating metrics...');
+		if (!options.json && options.verbose)
+			console.log("📈 Calculating metrics...");
 		const metrics = await metricsCalculator(gitData, draftData, options);
 
 		// Step 4: Generate retrospective
-		if (!options.json && options.verbose) console.log('✍️  Generating retrospective...');
+		if (!options.json && options.verbose)
+			console.log("✍️  Generating retrospective...");
 		const retrospective = await generator(gitData, draftData, metrics, options);
 
 		// Output results
@@ -153,7 +173,13 @@ Examples:
 			// Save to file
 			const outputPath =
 				options.output ||
-				path.join(process.cwd(), 'docs', 'planning', 'sprints', `sprint-${options.sprint}-retro.md`);
+				path.join(
+					process.cwd(),
+					"docs",
+					"planning",
+					"sprints",
+					`sprint-${options.sprint}-retro.md`,
+				);
 
 			// Ensure directory exists
 			const outputDir = path.dirname(outputPath);
@@ -161,12 +187,12 @@ Examples:
 				fs.mkdirSync(outputDir, { recursive: true });
 			}
 
-			fs.writeFileSync(outputPath, retrospective.content, 'utf-8');
+			fs.writeFileSync(outputPath, retrospective.content, "utf-8");
 
 			console.log();
-			console.log('='.repeat(50));
-			console.log('✅ Sprint Retrospective Generated');
-			console.log('='.repeat(50));
+			console.log("=".repeat(50));
+			console.log("✅ Sprint Retrospective Generated");
+			console.log("=".repeat(50));
 			console.log();
 			console.log(`Sprint: ${options.sprint}`);
 			console.log(`Period: ${options.startDate} to ${options.endDate}`);
@@ -174,22 +200,24 @@ Examples:
 			console.log();
 			console.log(`Output: ${outputPath}`);
 			console.log();
-			console.log('Summary:');
+			console.log("Summary:");
 			console.log(`  Commits: ${metrics.commits.total}`);
 			console.log(`  Files changed: ${metrics.files.total}`);
 			console.log(`  Lines added: +${metrics.lines.added}`);
 			console.log(`  Lines removed: -${metrics.lines.removed}`);
 			console.log(`  DRAFT.md items: ${draftData.items.length}`);
 			console.log();
-			console.log('='.repeat(50));
+			console.log("=".repeat(50));
 		}
 
 		process.exit(0);
 	} catch (error) {
 		if (options.json) {
-			console.error(JSON.stringify({ error: error.message, stack: error.stack }, null, 2));
+			console.error(
+				JSON.stringify({ error: error.message, stack: error.stack }, null, 2),
+			);
 		} else {
-			console.error('❌ Error:', error.message);
+			console.error("❌ Error:", error.message);
 			if (options.verbose) {
 				console.error(error.stack);
 			}

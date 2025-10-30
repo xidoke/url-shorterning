@@ -4,8 +4,8 @@
  * Parses DRAFT.md to extract sprint-related items.
  */
 
-import fs from 'node:fs';
-import path from 'node:path';
+import fs from "node:fs";
+import path from "node:path";
 
 /**
  * Parse DRAFT.md
@@ -21,16 +21,16 @@ async function draftParser(options) {
 	};
 
 	try {
-		const draftPath = path.join(process.cwd(), 'docs', 'planning', 'DRAFT.md');
+		const draftPath = path.join(process.cwd(), "docs", "planning", "DRAFT.md");
 
 		if (!fs.existsSync(draftPath)) {
 			if (options.verbose) {
-				console.log('  DRAFT.md not found');
+				console.log("  DRAFT.md not found");
 			}
 			return data;
 		}
 
-		const content = fs.readFileSync(draftPath, 'utf-8');
+		const content = fs.readFileSync(draftPath, "utf-8");
 
 		// Extract total items from header
 		const capacityMatch = content.match(/Total Items.*?(\d+)\/20/i);
@@ -75,13 +75,13 @@ function getPriority(content, index) {
 	// Find the section heading before this item
 	const beforeContent = content.substring(0, index);
 	const sections = beforeContent.split(/##\s+/);
-	const lastSection = sections[sections.length - 1] || '';
+	const lastSection = sections[sections.length - 1] || "";
 
-	if (/high priority/i.test(lastSection)) return 'HIGH';
-	if (/medium priority/i.test(lastSection)) return 'MEDIUM';
-	if (/low priority/i.test(lastSection)) return 'LOW';
+	if (/high priority/i.test(lastSection)) return "HIGH";
+	if (/medium priority/i.test(lastSection)) return "MEDIUM";
+	if (/low priority/i.test(lastSection)) return "LOW";
 
-	return 'UNKNOWN';
+	return "UNKNOWN";
 }
 
 export { draftParser };
