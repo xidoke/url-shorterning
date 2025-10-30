@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import {
 	EmailAlreadyExistsException,
 	InsufficientPermissionsException,
@@ -17,6 +17,8 @@ import { RefreshTokenService } from "./services/refresh-token.service";
  */
 @Injectable()
 export class AuthService {
+	private readonly logger = new Logger(AuthService.name);
+
 	constructor(
 		private readonly prisma: PrismaService,
 		private readonly snowflake: SnowflakeService,
@@ -245,7 +247,9 @@ export class AuthService {
 			});
 		} catch (error) {
 			// Don't fail login if logging fails
-			console.error("Failed to log login attempt:", error);
+			const errorMessage = error instanceof Error ? error.stack : String(error);
+			this.logger.error("Failed to log login attempt", errorMessage);
+			// Don't throw - login should succeed even if audit log fails
 		}
 	}
 }
