@@ -500,7 +500,7 @@ Success Criteria:
 ### Internal
 
 - [ADR Template](./ADR-TEMPLATE.md) - Full ADR template with guidance
-- [CLAUDE.md](../CLAUDE.md) - Project development guide (references ADRs)
+- [CLAUDE.md](../../CLAUDE.md) - Project development guide (references ADRs)
 - [DRAFT.md](../planning/DRAFT.md) - Task tracking (includes ADR follow-ups)
 
 ### External

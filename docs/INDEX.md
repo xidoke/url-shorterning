@@ -87,11 +87,11 @@ When asked about:
 |-------|-----------|
 | Project setup | [guides/quick-start.md](./guides/quick-start.md) |
 | Technologies used | [architecture/tech-stack.md](./architecture/tech-stack.md) |
-| How to scale | [architecture/scalability-path.md](./architecture/scalability-path.md) |
+| How to scale | [architecture/system-design.md#scaling-path](./architecture/system-design.md#scaling-path) |
 | Current work | [planning/current-sprint.md](./planning/current-sprint.md) |
-| Database design | [architecture/database-schema.md](./architecture/database-schema.md) |
-| API endpoints | [architecture/api-design.md](./architecture/api-design.md) |
-| Caching | [architecture/caching-strategy.md](./architecture/caching-strategy.md) |
+| Database design | [architecture/system-design.md#database-design](./architecture/system-design.md#database-design) |
+| API endpoints | [architecture/system-design.md#api-design](./architecture/system-design.md#api-design) |
+| Caching | [architecture/system-design.md#multi-tier-caching](./architecture/system-design.md#multi-tier-caching) |
 | Kafka usage | [references/kafka-guide.md](./references/kafka-guide.md) |
 | Why we chose X | [decisions/](./decisions/) |
 | Research framework | [research/README.md](./research/README.md) |
@@ -108,7 +108,7 @@ When asked about:
 **Architecture Understanding:**
 1. [System Design](./architecture/system-design.md)
 2. [Tech Stack](./architecture/tech-stack.md)
-3. [Scalability Path](./architecture/scalability-path.md)
+3. [Scalability Path](./architecture/system-design.md#scaling-path)
 
 **Daily Work:**
 1. [Current Sprint](./planning/current-sprint.md)

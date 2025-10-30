@@ -321,7 +321,7 @@ Tier: FREE
 
 1. ✅ [Sprint 3 Implementation Plan](./sprint-3-authentication.md) - Detailed technical specification
 2. ✅ [Sprint 3 Completion Report](./sprint-3-completion.md) - This document
-3. ✅ [Test Auth Script](../../test-auth.sh) - Manual testing script
+<!-- Test Auth Script has been removed - use E2E tests instead -->
 
 ---
 

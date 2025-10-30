@@ -5,7 +5,7 @@
 **Created**: YYYY-MM-DD
 **Author**: [Your Name]
 **Decision Date**: YYYY-MM-DD (when decided)
-**Related ADR**: [ADR-XXX](../decisions/XXX-title.md) (if implemented)
+**Related ADR**: ADR-XXX: Example Title (replace XXX with actual ADR number) <!-- TEMPLATE PLACEHOLDER -->) (if implemented)
 
 ---
 
@@ -453,12 +453,12 @@
 
 ### Related ADRs
 
-- [ADR-XXX: Related Decision](../decisions/XXX-title.md)
+- ADR-XXX: Related Decision (replace with actual ADR))
 
 ### Internal Discussions
 
 - [GitHub Issue #123](https://github.com/...)
-- [Team Discussion 2025-10-15](link to notes)
+- [Team Discussion 2025-10-15](https://example.com/team-notes (EXAMPLE))
 
 ---
 

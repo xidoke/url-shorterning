@@ -140,7 +140,7 @@ Duration: 0.32s
 
 ❌ Errors (Must Fix):
 --------------------------------------------------
-  ERROR: Broken link: [architecture/scalability-path.md]
+  ERROR: Broken link: [architecture/system-design.md#scaling-path]
     File: docs/INDEX.md
     Line: 90
     Suggestion: Create file or fix link

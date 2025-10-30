@@ -1,12 +1,12 @@
 # Research: Caching Strategies for Redirect Endpoint
 
-> **Status**: 🚧 Implemented in [ADR-003](../decisions/003-caching-strategy.md)
+> **Status**: 🚧 Implemented in [ADR-003](../decisions/../architecture/system-design.md#multi-tier-caching)
 
 **Created**: 2025-10-15
 **Author**: Development Team
 **Decision Date**: 2025-10-18
 **Implemented**: 2025-10-20
-**Related ADR**: [ADR-003: Multi-Tier Caching Strategy](../decisions/003-caching-strategy.md)
+**Related ADR**: [ADR-003: Multi-Tier Caching Strategy](../decisions/../architecture/system-design.md#multi-tier-caching)
 
 ---
 
@@ -531,8 +531,8 @@ However, if multi-tier proves too complex in implementation, **Redis only is our
 
 ### Related ADRs
 
-- [ADR-003: Multi-Tier Caching Strategy](../decisions/003-caching-strategy.md) ✅ Created
-- [ADR-001: Snowflake IDs](../decisions/001-snowflake-ids.md) (database design)
+- [ADR-003: Multi-Tier Caching Strategy](../decisions/../architecture/system-design.md#multi-tier-caching) ✅ Created
+- [ADR-001: Snowflake IDs](../decisions/002-snowflake-ids.md) (database design)
 
 ### Internal Discussions
 
@@ -542,5 +542,5 @@ However, if multi-tier proves too complex in implementation, **Redis only is our
 ---
 
 **Last Updated**: 2025-10-30
-**Status**: 🚧 Implemented in [ADR-003](../decisions/003-caching-strategy.md)
+**Status**: 🚧 Implemented in [ADR-003](../decisions/../architecture/system-design.md#multi-tier-caching)
 **Next Review**: 2025-12-06 (Sprint 5 retrospective)

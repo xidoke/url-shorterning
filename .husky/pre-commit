@@ -6,11 +6,10 @@ echo "\n📋 Checking DRAFT.md capacity..."
 pnpm draft:check || exit 1
 
 # Check 2: Documentation consistency (if docs changed)
-# TEMPORARILY DISABLED - fixing 36 broken links in separate commit
-# if git diff --cached --name-only | grep -q "^docs/"; then
-#   echo "\n📚 Checking documentation consistency..."
-#   node scripts/agents/docs-consistency-checker/index.js || exit 1
-# fi
+if git diff --cached --name-only | grep -q "^docs/"; then
+  echo "\n📚 Checking documentation consistency..."
+  node scripts/agents/docs-consistency-checker/index.js || exit 1
+fi
 
 # Check 3: Biome lint/format
 echo "\n🎨 Running Biome checks..."

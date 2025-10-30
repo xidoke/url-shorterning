@@ -37,7 +37,7 @@ docs/
 └── decisions/                # Architecture Decision Records (ADR)
     ├── 001-monorepo.md      # Why monorepo over polyrepo
     ├── 002-snowflake-ids.md # Why Snowflake over UUID
-    └── [future: 003-multi-tier-cache.md, 004-event-driven.md]
+    └── [future: ../architecture/system-design.md#multi-tier-caching, 004-event-driven.md]
 ```
 
 ### 2. Consolidated Existing Files
@@ -320,12 +320,12 @@ url-shortener/
    - [ ] `docs/guides/troubleshooting.md`
 
 2. **Complete Architecture Docs:**
-   - [ ] `docs/architecture/database-schema.md`
-   - [ ] `docs/architecture/caching-strategy.md`
-   - [ ] `docs/architecture/api-design.md`
+   - [ ] `docs/architecture/system-design.md#database-design`
+   - [ ] `docs/architecture/system-design.md#multi-tier-caching`
+   - [ ] `docs/architecture/system-design.md#api-design`
 
 3. **Add More ADRs:**
-   - [ ] `docs/decisions/003-multi-tier-cache.md`
+   - [ ] `docs/decisions/../architecture/system-design.md#multi-tier-caching`
    - [ ] `docs/decisions/004-event-driven.md`
 
 ### Long Term

@@ -128,7 +128,7 @@ Sprint 1 has been completed successfully! The foundational structure for the URL
 - ✅ `apps/api/.env.example`
 - ✅ Updated `apps/api/package.json` with new dependencies
 - ✅ `SETUP.md` - Complete setup guide
-- ✅ `CLAUDE.md` - Updated with current state
+- ✅ `../../../CLAUDE.md` - Updated with current state
 
 ## Key Features Implemented
 
@@ -176,7 +176,7 @@ Sprint 1 has been completed successfully! The foundational structure for the URL
 
 ## Next Steps (Sprint 2)
 
-Based on [CLAUDE.md](CLAUDE.md) roadmap:
+Based on [../../../CLAUDE.md](../../../CLAUDE.md) roadmap:
 
 ### Sprint 2 - Performance Layer
 1. **Redis Integration**

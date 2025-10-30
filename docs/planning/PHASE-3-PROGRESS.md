@@ -63,14 +63,14 @@
 ## Errors (Must Fix)
 
 ### 1. Broken Link in docs/guides/quick-start.md
-- Line 42: [ADR-009](../decisions/009-kafka-integration.md)
+<!-- Kafka integration - planned for future Sprint -->
 - Issue: File does not exist
 - Severity: High
 
 ## Warnings (Should Fix)
 
 ### 1. Stale Documentation
-- File: docs/architecture/database-schema.md
+- File: docs/architecture/system-design.md#database-design
 - Last updated: 2025-10-01 (29 days ago)
 - Threshold: 14 days
 - Suggestion: Review and update or mark as current
@@ -422,7 +422,7 @@ Generated test stubs in: `/tmp/test-skeletons/`
 - [Sprint 3 Planning](./current-sprint.md)
 - [Sprint 3 Commits](https://github.com/xidoke/url-shorterner/commits/main?since=2025-10-15&until=2025-10-30)
 - [DRAFT.md](./DRAFT.md) - Items resolved
-- [Test Coverage Report](../../coverage/lcov-report/index.html)
+<!-- Test Coverage Report: Run `pnpm test:cov` to generate -->
 
 ---
 

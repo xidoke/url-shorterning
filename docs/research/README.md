@@ -125,7 +125,7 @@ Don't write research docs for:
 
 **Example**:
 ```markdown
-**Status**: ✅ Implemented in [ADR-003](../decisions/003-caching-strategy.md)
+**Status**: ✅ Implemented in [ADR-003](../decisions/../architecture/system-design.md#multi-tier-caching)
 ```
 
 ### 5. Implement
@@ -309,7 +309,7 @@ Before finalizing research:
 **Example research doc footer**:
 ```markdown
 ---
-**Status**: ✅ Implemented in [ADR-003](../decisions/003-caching-strategy.md)
+**Status**: ✅ Implemented in [ADR-003](../decisions/../architecture/system-design.md#multi-tier-caching)
 **Created**: 2025-10-20
 **Decided**: 2025-10-25
 **Implemented**: 2025-10-30

@@ -276,9 +276,9 @@ Phase 2 (Quick Wins) is **complete** with 5/6 tasks delivered and 1 task deferre
     - Documentation (4 items): Self-documenting code, comments, JSDoc, user-facing docs, ADRs
     - Review ready (4 items): Clear description, all sections filled, ready for review
   - Integration with Phase 2 documentation:
-    - Links to [code style guide](../docs/standards/code-style.md)
-    - Links to [naming conventions](../docs/standards/naming-conventions.md)
-    - Links to [git workflow](../docs/standards/git-workflow.md) (Conventional Commits)
+    - Links to [code style guide](../standards/code-style.md)
+    - Links to [naming conventions](../standards/naming-conventions.md)
+    - Links to [git workflow](../standards/git-workflow.md) (Conventional Commits)
     - References to ADRs and research docs
   - Security considerations section
   - Migration guides for breaking changes
