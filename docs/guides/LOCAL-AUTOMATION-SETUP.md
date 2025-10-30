@@ -11,9 +11,9 @@ Có 3 approaches chính để tự động hóa quality checks locally:
 
 | Approach | Pros | Cons | Best For |
 |----------|------|------|----------|
-| **Git Hooks** | Tự động, không cần setup phức tạp | Chỉ chạy khi commit | Most developers |
-| **Self-hosted Runners** | Giống GitHub Actions 100% | Phức tạp, resource-intensive | CI/CD testing |
-| **Act (Local Actions)** | Test workflows locally | Cần Docker, có limitations | Workflow development |
+| **Git Hooks** | Tự động, không cần setup phức tạp | Chỉ chạy khi commit | Most developers (⭐ Recommended) |
+| **VS Code Tasks** | Integrated vào editor | Manual trigger | Quick manual checks |
+| **Just Commands** | Unix-style CLI | Manual trigger | Terminal users |
 
 **Recommendation**: Bắt đầu với **Git Hooks** (simplest, most effective)
 
@@ -140,141 +140,7 @@ git push --no-verify
 
 ---
 
-## Option 2: Self-hosted GitHub Actions Runners
-
-### **What is it?**
-
-Chạy GitHub Actions workflows trên máy của bạn thay vì GitHub's servers.
-
-### **Setup Self-hosted Runner**
-
-#### **Step 1: Create Runner on GitHub**
-
-1. Vào GitHub repo → **Settings** → **Actions** → **Runners**
-2. Click **"New self-hosted runner"**
-3. Select **Linux** (cho WSL)
-4. Follow instructions:
-
-```bash
-# Download runner
-mkdir actions-runner && cd actions-runner
-curl -o actions-runner-linux-x64-2.311.0.tar.gz -L https://github.com/actions/runner/releases/download/v2.311.0/actions-runner-linux-x64-2.311.0.tar.gz
-tar xzf ./actions-runner-linux-x64-2.311.0.tar.gz
-
-# Configure runner
-./config.sh --url https://github.com/xidoke/url-shorterner --token YOUR_TOKEN
-
-# Run runner as service
-sudo ./svc.sh install
-sudo ./svc.sh start
-```
-
-#### **Step 2: Update Workflows to Use Self-hosted**
-
-```yaml
-# .github/workflows/test-coverage-check.yml
-jobs:
-  test-coverage:
-    runs-on: self-hosted  # Instead of ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      # ... rest of workflow
-```
-
-### **Pros & Cons**
-
-**Pros** ✅:
-- Workflows chạy trên local machine (fast, no GitHub minutes)
-- Access to local resources (databases, files, etc.)
-- Giống production GitHub Actions 100%
-- Có thể cache dependencies locally
-
-**Cons** ⚠️:
-- Machine phải online 24/7 để chạy workflows
-- Resource intensive (CPU, RAM, disk)
-- Security risks (workflows chạy code from PRs)
-- Phức tạp để setup và maintain
-- Không scale cho team (mỗi người cần own runner)
-
-**Best For**:
-- Testing workflows trước khi deploy production
-- Private repos với limited GitHub Actions minutes
-- Workflows cần access local resources
-
----
-
-## Option 3: Act - Run GitHub Actions Locally
-
-### **What is it?**
-
-**Act** (https://github.com/nektos/act) cho phép chạy GitHub Actions workflows locally trong Docker containers.
-
-### **Setup Act**
-
-```bash
-# Install Act (on WSL)
-curl -s https://raw.githubusercontent.com/nektos/act/master/install.sh | sudo bash
-
-# Or with package manager
-sudo apt install act  # Ubuntu/Debian
-brew install act      # macOS
-```
-
-### **Run Workflows Locally**
-
-```bash
-# List all workflows
-act -l
-
-# Run all workflows
-act
-
-# Run specific workflow
-act -j test-coverage
-
-# Run with specific event
-act pull_request
-
-# Run with secrets
-act -s GITHUB_TOKEN=your_token
-
-# Run with custom platform (larger containers)
-act -P ubuntu-latest=catthehacker/ubuntu:act-latest
-```
-
-### **Example: Test Coverage Workflow**
-
-```bash
-# Test the test-coverage-check workflow locally
-act -j test-coverage -P ubuntu-latest=catthehacker/ubuntu:act-latest
-
-# If it works locally → will work on GitHub
-```
-
-### **Pros & Cons**
-
-**Pros** ✅:
-- Test workflows locally trước khi push
-- Faster iteration (no push → wait → check)
-- Works offline
-- Không tốn GitHub Actions minutes
-- Detect workflow errors early
-
-**Cons** ⚠️:
-- Requires Docker (resource intensive)
-- Not 100% compatible với GitHub Actions (some actions không work)
-- Large Docker images (3-5GB)
-- Slower than native execution
-- Environment khác với GitHub's runners (có thể có subtle differences)
-
-**Best For**:
-- Workflow development và debugging
-- Testing workflows trước major changes
-- Learning GitHub Actions
-
----
-
-## Option 4: VS Code Tasks (Lightweight)
+## Option 2: VS Code Tasks (Lightweight)
 
 ### **What is it?**
 
@@ -370,7 +236,7 @@ Now `Ctrl+Shift+T` runs all checks!
 
 ---
 
-## Option 5: Make/Just Commands (Unix-style)
+## Option 3: Make/Just Commands (Unix-style)
 
 ### **Setup with Just**
 
@@ -447,60 +313,69 @@ just pre-push
 
 ## 📊 Comparison Matrix
 
-| Feature | Git Hooks | Self-hosted | Act | VS Code Tasks | Just |
-|---------|-----------|-------------|-----|---------------|------|
-| **Setup Complexity** | ⭐ Easy | ⭐⭐⭐⭐⭐ Hard | ⭐⭐⭐ Medium | ⭐ Easy | ⭐⭐ Easy |
-| **Automation Level** | ⭐⭐⭐⭐⭐ Full | ⭐⭐⭐⭐⭐ Full | ⭐⭐⭐ Manual | ⭐⭐ Manual | ⭐⭐ Manual |
-| **Resource Usage** | ⭐⭐⭐⭐⭐ Low | ⭐⭐ High | ⭐⭐ High | ⭐⭐⭐⭐⭐ Low | ⭐⭐⭐⭐⭐ Low |
-| **GitHub Actions Compat** | ❌ No | ✅ 100% | ⭐⭐⭐ ~90% | ❌ No | ❌ No |
-| **Team Sharing** | ✅ Yes | ❌ No | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Offline Work** | ✅ Yes | ❌ No | ✅ Yes | ✅ Yes | ✅ Yes |
+| Feature | Git Hooks | VS Code Tasks | Just |
+|---------|-----------|---------------|------|
+| **Setup Complexity** | ⭐ Easy | ⭐ Easy | ⭐⭐ Easy |
+| **Automation Level** | ⭐⭐⭐⭐⭐ Full Auto | ⭐⭐ Manual | ⭐⭐ Manual |
+| **Resource Usage** | ⭐⭐⭐⭐⭐ Low | ⭐⭐⭐⭐⭐ Low | ⭐⭐⭐⭐⭐ Low |
+| **Editor Integration** | ❌ No | ✅ VS Code | ❌ No |
+| **CLI Convenience** | ⚠️ Auto-triggered | ❌ No | ✅ Yes |
+| **Team Sharing** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Offline Work** | ✅ Yes | ✅ Yes | ✅ Yes |
 
 ---
 
 ## 🎯 Recommended Setup
 
-### **For Most Developers** (Best Balance)
+### **Minimal Setup** (Git Hooks Only)
 
-**1. Git Hooks (Primary)** - Automatic checks
+**Best for**: Most developers, zero-configuration automation
+
 ```bash
+# Install Husky
 pnpm add -D husky
 pnpm exec husky init
-# Use .husky/pre-commit (already created)
+
+# Use existing .husky/pre-commit (already created)
+# Test it
+git add .
+git commit -m "test: hooks" --allow-empty
 ```
 
-**2. VS Code Tasks (Secondary)** - Manual testing
+### **Enhanced Setup** (Git Hooks + VS Code Tasks)
+
+**Best for**: Developers who want both auto + manual checks
+
 ```bash
-# Create .vscode/tasks.json (see above)
-# Press Ctrl+Shift+T to run all checks
+# 1. Setup Git Hooks (as above)
+pnpm add -D husky
+pnpm exec husky init
+
+# 2. Create .vscode/tasks.json (see Option 2)
+# 3. Press Ctrl+Shift+T to run checks manually
 ```
 
-**3. Just Commands (Optional)** - CLI convenience
+### **Power User Setup** (All Three)
+
+**Best for**: Terminal power users who want maximum flexibility
+
 ```bash
-# Install Just
-# Create justfile (see above)
-# Run: just check-all
+# 1. Setup Git Hooks
+pnpm add -D husky
+
+# 2. Setup VS Code Tasks
+# Create .vscode/tasks.json
+
+# 3. Install Just
+curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --to ~/bin
+
+# 4. Create justfile (see Option 3)
 ```
 
-### **For CI/CD Testing**
-
-**Use Act** để test workflows locally:
-```bash
-# Install Act
-curl -s https://raw.githubusercontent.com/nektos/act/master/install.sh | sudo bash
-
-# Test workflow
-act -j test-coverage
-
-# If passes → workflow will work on GitHub
-```
-
-### **For Advanced Users**
-
-**Self-hosted Runner** nếu:
-- Need to test workflows với local resources
-- Want to save GitHub Actions minutes
-- Have dedicated machine có thể online 24/7
+**Usage**:
+- Automatic: Git hooks run on commit/push
+- Editor: Press Ctrl+Shift+T in VS Code
+- CLI: Run `just check-all` in terminal
 
 ---
 
@@ -514,16 +389,17 @@ pnpm exec husky init
 
 # Step 2: Test pre-commit hook
 git add .
-git commit -m "test: pre-commit hook"
+git commit -m "test: pre-commit hook" --allow-empty
 # Should run all checks automatically
 
 # Step 3: (Optional) Setup VS Code tasks
 # Copy tasks.json from above → .vscode/tasks.json
 # Press Ctrl+Shift+T to test
 
-# Step 4: (Optional) Install Act for workflow testing
-curl -s https://raw.githubusercontent.com/nektos/act/master/install.sh | sudo bash
-act -l  # List workflows
+# Step 4: (Optional) Install Just commands
+curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --to ~/bin
+# Create justfile (see Option 3)
+# Run: just check-all
 ```
 
 ---
@@ -537,7 +413,7 @@ Chỉ chạy fast checks trong pre-commit:
 - ✅ Type checking (< 10s)
 - ✅ DRAFT.md capacity (< 1s)
 - ❌ Unit tests (slow - move to pre-push)
-- ❌ E2E tests (very slow - CI only)
+- ❌ E2E tests (very slow - run manually or in pre-push)
 
 ### **2. Thorough Checks in Pre-push**
 
@@ -545,18 +421,9 @@ Chạy slower checks trong pre-push:
 - ✅ All unit tests
 - ✅ Test coverage analysis
 - ✅ Fast E2E tests
-- ❌ Full E2E suite (CI only)
+- ⚠️ Full E2E suite (optional, slow)
 
-### **3. Full Suite in CI**
-
-GitHub Actions chạy everything:
-- ✅ All tests (unit + E2E)
-- ✅ Test coverage
-- ✅ Documentation checks
-- ✅ Security scans
-- ✅ Build verification
-
-### **4. Make Hooks Bypassable**
+### **3. Make Hooks Bypassable**
 
 Allow developers to skip khi cần:
 ```bash
@@ -567,11 +434,11 @@ git commit -m "WIP" --no-verify
 git push --no-verify
 ```
 
-### **5. Keep Hooks Fast**
+### **4. Keep Hooks Fast**
 
 - Pre-commit should complete trong < 30s
 - Nếu > 30s → move some checks to pre-push
-- Nếu > 1 min → move to CI only
+- Nếu > 1 min → run manually only (too slow for automation)
 
 ---
 
@@ -589,19 +456,6 @@ ls -la .husky/
 
 # Test hook manually
 .husky/pre-commit
-```
-
-### **Act Fails with Docker Error?**
-
-```bash
-# Make sure Docker is running
-sudo service docker start
-
-# Check Docker status
-docker ps
-
-# Pull required images
-docker pull catthehacker/ubuntu:act-latest
 ```
 
 ### **Husky Not Installing?**
@@ -624,12 +478,11 @@ pnpm exec husky init
 ## 📚 Additional Resources
 
 - **Husky**: https://typicode.github.io/husky/
-- **Act**: https://github.com/nektos/act
 - **Just**: https://github.com/casey/just
-- **Self-hosted Runners**: https://docs.github.com/en/actions/hosting-your-own-runners
+- **VS Code Tasks**: https://code.visualstudio.com/docs/editor/tasks
 
 ---
 
-**Status**: Git hooks setup complete ✅
-**Recommended**: Use Git Hooks + VS Code Tasks
-**Next**: Test pre-commit hook with a commit
+**Status**: Local automation setup complete ✅
+**Recommended**: Git Hooks (auto) + VS Code Tasks (manual)
+**Next**: Install Husky with `pnpm add -D husky`

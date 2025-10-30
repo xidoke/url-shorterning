@@ -123,18 +123,17 @@ curl http://localhost:3000/docs-json
 5. View response with status code, headers, and body
 
 **Postman Collection Sync:**
-The Postman collection is automatically synchronized from the Swagger/OpenAPI spec:
+The Postman collection can be synchronized from the Swagger/OpenAPI spec:
 ```bash
 # Manual sync (requires API running)
 node scripts/sync-postman.js
-
-# Auto-sync via GitHub Actions
-# Triggered automatically on push to main/develop when API files change
 ```
 
 Collection location: `postman/URL-Shortener-API.postman_collection.json`
 
 See [postman/SYNC-GUIDE.md](postman/SYNC-GUIDE.md) for detailed sync documentation.
+
+**Tip**: You can automate syncing with Git Hooks - see [docs/guides/LOCAL-AUTOMATION-SETUP.md](docs/guides/LOCAL-AUTOMATION-SETUP.md)
 
 **Note:** Swagger is only enabled in development mode for security reasons. In production, refer to the comprehensive API documentation at `docs/guides/api-documentation.md`.
 
