@@ -6,6 +6,45 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A production-ready URL shortener service built as a Turborepo monorepo with NestJS, targeting 100K QPS with <20ms p50 latency. Currently in **Sprint 3** (70% complete - authentication & refresh tokens implemented, API keys pending) transitioning to **Sprint 4** planning.
 
+## Cursor Multi-Agent Workflow (Primary Development Method)
+
+This repository uses **Cursor Multi-Agent orchestration** for parallel development, with Claude Code as the Master Orchestrator.
+
+**Workflow:**
+1. **Master Orchestrator (Claude Code)**: Analyzes tasks, breaks them into parallel modules, creates agent plans
+2. **Prompt Transporter (User)**: Creates Cursor agents, assigns prompts, monitors execution
+3. **Parallel Agents (1-8)**: Execute independent tasks in isolated git worktrees
+4. **CodeRabbit CLI**: Reviews code quality, security, test coverage after agents complete
+
+**When to use Multi-Agent:**
+- New features with multiple independent modules (e.g., new API endpoints + tests + docs)
+- Refactoring multiple unrelated areas
+- Writing tests for different modules in parallel
+- Creating documentation for different sections
+
+**Complete Guide**: See [docs/guides/CURSOR-MULTI-AGENT-ORCHESTRATION.md](docs/guides/CURSOR-MULTI-AGENT-ORCHESTRATION.md)
+
+**Example workflow:**
+```bash
+# 1. User requests feature
+"Add analytics tracking for link clicks"
+
+# 2. Master analyzes and creates plan
+- Agent 1: Database schema
+- Agent 2: Service layer
+- Agent 3: API endpoints
+- Agent 4: Tests
+- Agent 5: Documentation
+- Agent 6: Integration
+
+# 3. User creates agents in Cursor and starts parallel execution
+
+# 4. After completion, run CodeRabbit review
+coderabbit review --branch feature/analytics --output review.md
+
+# 5. Address any issues and commit
+```
+
 ## MCP Context7 Integration
 
 This repository has **MCP Context7** enabled to provide access to up-to-date official documentation for all libraries and frameworks used.
@@ -30,6 +69,7 @@ This repository has **MCP Context7** enabled to provide access to up-to-date off
 1. **Official docs via Context7** - Always check first to avoid outdated patterns
 2. **Existing codebase patterns** - Follow established conventions in this repo
 3. **Project documentation** - Reference `docs/` for architecture decisions
+4. **Multi-Agent orchestration** - Use for complex features with parallel work
 
 This prevents errors from outdated knowledge and ensures compatibility with current package versions.
 
