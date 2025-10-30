@@ -102,11 +102,15 @@ Prerequisites:
 		};
 
 		// Check coverage directory exists
-		const coverageDir = path.join(process.cwd(), 'coverage');
+		// Try apps/api/coverage first (monorepo structure), fall back to coverage
+		let coverageDir = path.join(process.cwd(), 'apps/api/coverage');
 		if (!fs.existsSync(coverageDir)) {
-			throw new Error(
-				'Coverage directory not found. Run "pnpm test:cov" first to generate coverage reports.',
-			);
+			coverageDir = path.join(process.cwd(), 'coverage');
+			if (!fs.existsSync(coverageDir)) {
+				throw new Error(
+					'Coverage directory not found. Run "pnpm test:cov" first to generate coverage reports.',
+				);
+			}
 		}
 
 		// Step 1: Parse lcov coverage report
