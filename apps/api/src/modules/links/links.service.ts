@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import type { Link } from "@prisma/client";
 import {
 	CustomAliasTakenException,
 	InvalidUrlException,
@@ -32,6 +33,41 @@ export class LinksService {
 
 	/**
 	 * Create a new short link
+	 *
+	 * Generates a unique short code (either custom alias or auto-generated Base62)
+	 * and creates a link record. Validates URL format and ensures custom aliases are unique.
+	 *
+	 * @param dto - Link creation data (longUrl, customAlias, title, description, expiresAt, collectionId)
+	 * @param userId - Owner user ID (automatically extracted from JWT token)
+	 * @returns Created link with short code and short URL
+	 * @throws {InvalidUrlException} If URL format is invalid
+	 * @throws {CustomAliasTakenException} If custom alias is already in use
+	 *
+	 * @example
+	 * ```typescript
+	 * const link = await linksService.create({
+	 *   longUrl: 'https://example.com/page',
+	 *   customAlias: 'my-link',
+	 *   title: 'My Page',
+	 *   description: 'A useful page',
+	 *   expiresAt: '2025-12-31T23:59:59Z'
+	 * }, 123n);
+	 *
+	 * // Result:
+	 * // {
+	 * //   id: '123456789',
+	 * //   shortCode: 'my-link',
+	 * //   shortUrl: 'http://localhost:3000/my-link',
+	 * //   longUrl: 'https://example.com/page',
+	 * //   title: 'My Page',
+	 * //   description: 'A useful page',
+	 * //   status: 'ACTIVE',
+	 * //   clickCount: '0',
+	 * //   createdAt: '2025-10-30T12:00:00.000Z',
+	 * //   updatedAt: '2025-10-30T12:00:00.000Z',
+	 * //   expiresAt: '2025-12-31T23:59:59.000Z'
+	 * // }
+	 * ```
 	 */
 	async create(dto: CreateLinkDto, userId: bigint): Promise<LinkResponse> {
 		// Validate URL
@@ -72,13 +108,38 @@ export class LinksService {
 	}
 
 	/**
-	 * Find all links for a user
+	 * Find all links for a user with pagination
+	 *
+	 * Retrieves paginated list of links owned by the specified user.
+	 * Returns results in standardized paginated format.
+	 *
+	 * @param userId - Owner user ID to filter links
+	 * @param page - Page number (1-indexed, default: 1)
+	 * @param pageSize - Number of items per page (default: 10)
+	 * @returns Paginated list of links with metadata
+	 *
+	 * @example
+	 * ```typescript
+	 * const result = await linksService.findAllByUser(123n, 1, 10);
+	 *
+	 * // Result:
+	 * // {
+	 * //   data: [
+	 * //     { id: '123', shortCode: 'abc', longUrl: 'https://...', ... },
+	 * //     ...
+	 * //   ],
+	 * //   meta: {
+	 * //     pagination: {
+	 * //       page: 1,
+	 * //       pageSize: 10,
+	 * //       totalPages: 5,
+	 * //       totalItems: 47
+	 * //     }
+	 * //   }
+	 * // }
+	 * ```
 	 */
-	async findAllByUser(
-		userId: bigint,
-		page = 1,
-		pageSize = 10,
-	) {
+	async findAllByUser(userId: bigint, page = 1, pageSize = 10) {
 		const { links, total } = await this.repository.findByUser(
 			userId,
 			page,
@@ -96,6 +157,28 @@ export class LinksService {
 
 	/**
 	 * Find a link by ID
+	 *
+	 * Retrieves a single link by its ID. Verifies ownership before returning.
+	 *
+	 * @param id - Link ID (Snowflake ID)
+	 * @param userId - Owner user ID (for ownership verification)
+	 * @returns Link details
+	 * @throws {LinkNotFoundException} If link does not exist
+	 * @throws {OwnershipRequiredException} If user does not own the link
+	 *
+	 * @example
+	 * ```typescript
+	 * const link = await linksService.findOne(123456789n, 123n);
+	 *
+	 * // Result:
+	 * // {
+	 * //   id: '123456789',
+	 * //   shortCode: 'abc123',
+	 * //   shortUrl: 'http://localhost:3000/abc123',
+	 * //   longUrl: 'https://example.com',
+	 * //   ...
+	 * // }
+	 * ```
 	 */
 	async findOne(id: bigint, userId: bigint): Promise<LinkResponse> {
 		const link = await this.repository.findById(id);
@@ -116,6 +199,26 @@ export class LinksService {
 
 	/**
 	 * Update a link
+	 *
+	 * Updates link properties (title, description, status, expiresAt).
+	 * Verifies ownership before updating. Invalidates cache after update.
+	 *
+	 * @param id - Link ID (Snowflake ID)
+	 * @param dto - Update data (title, description, status, expiresAt)
+	 * @param userId - Owner user ID (for ownership verification)
+	 * @returns Updated link details
+	 * @throws {LinkNotFoundException} If link does not exist
+	 * @throws {OwnershipRequiredException} If user does not own the link
+	 *
+	 * @example
+	 * ```typescript
+	 * const updated = await linksService.update(123456789n, {
+	 *   title: 'Updated Title',
+	 *   description: 'Updated description',
+	 *   status: 'DISABLED',
+	 *   expiresAt: '2026-12-31T23:59:59Z'
+	 * }, 123n);
+	 * ```
 	 */
 	async update(
 		id: bigint,
@@ -151,6 +254,23 @@ export class LinksService {
 
 	/**
 	 * Delete a link (soft delete)
+	 *
+	 * Performs a soft delete on the link by setting its status to DELETED.
+	 * Verifies ownership before deletion. Invalidates cache after deletion.
+	 * The link record remains in the database but is marked as deleted.
+	 *
+	 * @param id - Link ID (Snowflake ID)
+	 * @param userId - Owner user ID (for ownership verification)
+	 * @returns Success message
+	 * @throws {LinkNotFoundException} If link does not exist
+	 * @throws {OwnershipRequiredException} If user does not own the link
+	 *
+	 * @example
+	 * ```typescript
+	 * const result = await linksService.remove(123456789n, 123n);
+	 *
+	 * // Result: { message: 'Link deleted successfully' }
+	 * ```
 	 */
 	async remove(id: bigint, userId: bigint): Promise<{ message: string }> {
 		const link = await this.repository.findById(id);
@@ -204,14 +324,14 @@ export class LinksService {
 	/**
 	 * Format link entity to response
 	 */
-	private formatResponse(link: any): LinkResponse {
+	private formatResponse(link: Link): LinkResponse {
 		return {
 			id: link.id.toString(),
 			shortCode: link.shortCode,
 			shortUrl: `${process.env.BASE_URL || "http://localhost:3000"}/${link.shortCode}`,
 			longUrl: link.longUrl,
-			title: link.title,
-			description: link.description,
+			title: link.title ?? undefined,
+			description: link.description ?? undefined,
 			status: link.status,
 			clickCount: link.clickCount.toString(),
 			createdAt: link.createdAt.toISOString(),

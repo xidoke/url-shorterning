@@ -308,11 +308,12 @@ Should redirect to the long URL.
    - Email validation
    - URL sanitization
 
-## What's Next (Sprint 2+)
+## What's Next (Sprint 4+)
 
 - [ ] Redis integration (L2 cache)
-- [ ] JWT authentication
+- [x] JWT authentication ✅ Sprint 3
 - [ ] Rate limiting with Redis
+- [x] API key system ⏳ Sprint 3 (pending completion)
 - [ ] Kafka integration for analytics
 - [ ] ClickHouse for analytics storage
 - [ ] Collections management

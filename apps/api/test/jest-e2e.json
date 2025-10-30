@@ -5,7 +5,7 @@
 	"testEnvironment": "node",
 	"testRegex": ".e2e-spec.ts$",
 	"testTimeout": 30000,
-	"maxWorkers": 1,
+	"maxWorkers": "10%",
 	"forceExit": true,
 	"setupFilesAfterEnv": ["<rootDir>/jest-setup.ts"],
 	"extensionsToTreatAsEsm": [".ts"],
@@ -25,7 +25,5 @@
 		"^(\\.{1,2}/.*)\\.js$": "$1",
 		"^nanoid$": "<rootDir>/__mocks__/nanoid.ts"
 	},
-	"transformIgnorePatterns": [
-		"node_modules/(?!nanoid)"
-	]
+	"transformIgnorePatterns": ["node_modules/(?!nanoid)"]
 }

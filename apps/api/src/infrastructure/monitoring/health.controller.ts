@@ -1,5 +1,6 @@
-import { Controller, Get } from "@nestjs/common";
+import { Controller, Get, Res } from "@nestjs/common";
 import { Public } from "@xidoke/auth";
+import type { Response } from "express";
 import { PrismaService } from "../database/prisma.service";
 import { MetricsService } from "./metrics.service";
 
@@ -67,7 +68,9 @@ export class HealthController {
 	 * Prometheus metrics endpoint
 	 */
 	@Get("metrics")
-	async getMetrics() {
-		return this.metrics.getMetrics();
+	async getMetrics(@Res() res: Response) {
+		const metrics = await this.metrics.getMetrics();
+		res.setHeader("Content-Type", "text/plain; version=0.0.4; charset=utf-8");
+		return res.send(metrics);
 	}
 }

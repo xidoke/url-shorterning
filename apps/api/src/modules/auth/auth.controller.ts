@@ -43,15 +43,37 @@ export class AuthController {
 	constructor(private readonly authService: AuthService) {}
 
 	/**
-	 * Register new user
-	 * POST /api/v1/auth/register
+	 * Register a new user account
+	 *
+	 * Creates a new user with the provided credentials and returns access/refresh tokens.
+	 * Limited to 3 registrations per hour per IP address.
+	 *
+	 * @param dto - User registration data (email, password, name)
+	 * @param userAgent - Browser user agent string (automatically extracted from headers)
+	 * @param ipAddress - Client IP address (automatically extracted from request)
+	 * @returns Access token, refresh token, and user profile
+	 * @throws {EmailAlreadyExistsException} If email is already registered
+	 * @throws {ValidationFailedException} If password is too weak or email is invalid
+	 * @throws {RateLimitExceededException} If registration limit exceeded (3/hour)
 	 *
 	 * @example
-	 * {
-	 *   "email": "user@example.com",
-	 *   "password": "SecurePass123!",
-	 *   "name": "John Doe"
-	 * }
+	 * ```typescript
+	 * const result = await authController.register({
+	 *   email: 'user@example.com',
+	 *   password: 'SecurePass123!',
+	 *   name: 'John Doe'
+	 * }, 'Mozilla/5.0...', '192.168.1.1');
+	 *
+	 * // Result:
+	 * // {
+	 * //   success: true,
+	 * //   data: {
+	 * //     accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+	 * //     refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+	 * //     user: { id: '123', email: 'user@example.com', name: 'John Doe', tier: 'FREE' }
+	 * //   }
+	 * // }
+	 * ```
 	 */
 	@Public()
 	@RateLimit({ limit: 3, windowMs: 3600000 }) // 3 registrations per hour per IP
@@ -95,14 +117,35 @@ export class AuthController {
 	}
 
 	/**
-	 * Login user
-	 * POST /api/v1/auth/login
+	 * Login with email and password
+	 *
+	 * Authenticates user credentials and returns JWT access and refresh tokens.
+	 * Implements rate limiting to prevent brute force attacks (5 attempts per 15 minutes per IP).
+	 *
+	 * @param dto - Login credentials (email and password)
+	 * @param userAgent - Browser user agent string (automatically extracted from headers)
+	 * @param ipAddress - Client IP address (automatically extracted from request)
+	 * @returns Access token, refresh token, and user profile
+	 * @throws {InvalidCredentialsException} If email or password is incorrect
+	 * @throws {RateLimitExceededException} If login limit exceeded (5 per 15 minutes)
 	 *
 	 * @example
-	 * {
-	 *   "email": "user@example.com",
-	 *   "password": "SecurePass123!"
-	 * }
+	 * ```typescript
+	 * const result = await authController.login({
+	 *   email: 'user@example.com',
+	 *   password: 'SecurePass123!'
+	 * }, 'Mozilla/5.0...', '192.168.1.1');
+	 *
+	 * // Result:
+	 * // {
+	 * //   success: true,
+	 * //   data: {
+	 * //     accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+	 * //     refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+	 * //     user: { id: '123', email: 'user@example.com', name: 'John Doe', tier: 'FREE' }
+	 * //   }
+	 * // }
+	 * ```
 	 */
 	@Public()
 	@RateLimit({ limit: 5, windowMs: 900000 }) // 5 login attempts per 15 minutes
@@ -141,18 +184,39 @@ export class AuthController {
 	}
 
 	/**
-	 * Refresh access token
-	 * POST /api/v1/auth/refresh
+	 * Refresh access token using refresh token
 	 *
-	 * Uses refresh token rotation for security:
-	 * - Old refresh token is revoked
+	 * Exchanges a refresh token for a new access token and refresh token.
+	 * Implements refresh token rotation for enhanced security:
+	 * - Old refresh token is revoked immediately
 	 * - New refresh token is issued
-	 * - Reuse detection: If revoked token is reused, all user sessions are revoked
+	 * - Reuse detection: If a revoked token is reused, all user sessions are revoked
+	 *
+	 * Rate limited to 10 refreshes per 15 minutes per IP.
+	 *
+	 * @param dto - Refresh token request containing the refresh token
+	 * @param userAgent - Browser user agent string (automatically extracted from headers)
+	 * @param ipAddress - Client IP address (automatically extracted from request)
+	 * @returns New access token and refresh token pair
+	 * @throws {TokenExpiredException} If refresh token has expired
+	 * @throws {TokenInvalidException} If refresh token is invalid or malformed
+	 * @throws {RateLimitExceededException} If refresh limit exceeded (10 per 15 minutes)
 	 *
 	 * @example
-	 * {
-	 *   "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-	 * }
+	 * ```typescript
+	 * const result = await authController.refresh({
+	 *   refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+	 * }, 'Mozilla/5.0...', '192.168.1.1');
+	 *
+	 * // Result:
+	 * // {
+	 * //   success: true,
+	 * //   data: {
+	 * //     accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+	 * //     refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' // New token
+	 * //   }
+	 * // }
+	 * ```
 	 */
 	@Public()
 	@RateLimit({ limit: 10, windowMs: 900000 }) // 10 refreshes per 15 minutes
@@ -207,15 +271,32 @@ export class AuthController {
 	}
 
 	/**
-	 * Logout (revoke current refresh token)
-	 * POST /api/v1/auth/logout
+	 * Logout and revoke current refresh token
 	 *
-	 * Requires authentication via access token
+	 * Revokes the provided refresh token, invalidating the current session.
+	 * Other active sessions (refresh tokens) remain valid.
+	 *
+	 * Requires authentication via access token in Authorization header.
+	 *
+	 * @param dto - Refresh token request containing the refresh token to revoke
+	 * @returns Success response with null data
+	 * @throws {UnauthorizedException} If access token is missing or invalid
+	 * @throws {TokenInvalidException} If refresh token is invalid or already revoked
 	 *
 	 * @example
-	 * {
-	 *   "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-	 * }
+	 * ```typescript
+	 * // Requires: Authorization: Bearer <access_token>
+	 * const result = await authController.logout({
+	 *   refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+	 * });
+	 *
+	 * // Result:
+	 * // {
+	 * //   success: true,
+	 * //   data: null,
+	 * //   meta: { timestamp: '2025-10-30T12:00:00.000Z' }
+	 * // }
+	 * ```
 	 */
 	@UseGuards(AuthGuard)
 	@Post("logout")
@@ -255,11 +336,30 @@ export class AuthController {
 	}
 
 	/**
-	 * Logout from all devices
-	 * POST /api/v1/auth/logout-all
+	 * Logout from all devices and revoke all sessions
 	 *
-	 * Revokes all refresh tokens for the current user
-	 * Requires authentication via access token
+	 * Revokes all refresh tokens for the authenticated user, effectively logging
+	 * them out from all devices and browser sessions. Useful for security incidents
+	 * or when a user wants to invalidate all sessions.
+	 *
+	 * Requires authentication via access token in Authorization header.
+	 *
+	 * @param user - Current authenticated user (automatically extracted from JWT token)
+	 * @returns Success response with null data
+	 * @throws {UnauthorizedException} If access token is missing or invalid
+	 *
+	 * @example
+	 * ```typescript
+	 * // Requires: Authorization: Bearer <access_token>
+	 * const result = await authController.logoutAll({ id: 123n });
+	 *
+	 * // Result:
+	 * // {
+	 * //   success: true,
+	 * //   data: null,
+	 * //   meta: { timestamp: '2025-10-30T12:00:00.000Z' }
+	 * // }
+	 * ```
 	 */
 	@UseGuards(AuthGuard)
 	@Post("logout-all")

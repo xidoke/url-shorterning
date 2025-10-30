@@ -1,15 +1,17 @@
-import { Controller, Get, Param, Req, Res } from "@nestjs/common";
+import { Controller, Get, Logger, Param, Req, Res } from "@nestjs/common";
 import {
-	ApiTags,
+	ApiNotFoundResponse,
 	ApiOperation,
 	ApiParam,
 	ApiResponse,
-	ApiNotFoundResponse,
+	ApiTags,
 } from "@nestjs/swagger";
 import { Public } from "@xidoke/auth";
 import type { Request, Response } from "express";
-import { RedirectService } from "./redirect.service";
 import { ErrorResponse } from "../../infrastructure/api-docs/types/response-types";
+import { MetricsService } from "../../infrastructure/monitoring/metrics.service";
+import { ShortCodeParamDto } from "./dto/short-code.dto";
+import { RedirectService } from "./redirect.service";
 
 /**
  * Redirect Controller
@@ -18,7 +20,12 @@ import { ErrorResponse } from "../../infrastructure/api-docs/types/response-type
 @ApiTags("Redirect")
 @Controller()
 export class RedirectController {
-	constructor(private readonly redirectService: RedirectService) {}
+	private readonly logger = new Logger(RedirectController.name);
+
+	constructor(
+		private readonly redirectService: RedirectService,
+		private readonly metricsService: MetricsService,
+	) {}
 
 	/**
 	 * Redirect short code to long URL
@@ -35,7 +42,8 @@ export class RedirectController {
 	@ApiParam({
 		name: "shortCode",
 		type: String,
-		description: "The short code to redirect (alphanumeric, 6-10 characters)",
+		description:
+			"The short code to redirect (alphanumeric with hyphens/underscores, 3-20 characters)",
 		example: "abc123",
 	})
 	@ApiResponse({
@@ -56,41 +64,40 @@ export class RedirectController {
 		type: ErrorResponse,
 	})
 	async redirect(
-		@Param("shortCode") shortCode: string,
+		@Param() params: ShortCodeParamDto,
 		@Req() req: Request,
 		@Res() res: Response,
 	) {
+		const { shortCode } = params;
 		const startTime = Date.now();
 
-		try {
-			// Resolve short code to long URL
-			const { longUrl, linkId } =
-				await this.redirectService.resolveShortCode(shortCode);
+		// Resolve short code to long URL
+		const { longUrl, linkId } =
+			await this.redirectService.resolveShortCode(shortCode);
 
-			// Track click asynchronously (fire-and-forget)
-			this.redirectService
-				.trackClick(linkId, {
-					ipAddress: req.ip || "unknown",
-					userAgent: req.headers["user-agent"],
-					referer: req.headers.referer,
-				})
-				.catch((err) => {
-					// Log error but don't block redirect
-					console.error("Click tracking failed:", err);
-				});
+		// Track click asynchronously (fire-and-forget)
+		this.redirectService
+			.trackClick(linkId, {
+				ipAddress: req.ip || "unknown",
+				userAgent: req.headers["user-agent"],
+				referer: req.headers.referer,
+			})
+			.catch((err) => {
+				// Log error but don't block redirect
+				const errorMessage = err instanceof Error ? err.stack : String(err);
+				this.logger.error(
+					`Click tracking failed for ${shortCode}`,
+					errorMessage,
+				);
+				this.metricsService.errorOccurred("click_tracking_failed", "/redirect");
+			});
 
-			// Log performance
-			const latency = Date.now() - startTime;
-			if (latency > 100) {
-				console.warn(`Slow redirect: ${latency}ms for ${shortCode}`);
-			}
+		// Record latency metric (always record, histogram handles distribution)
+		const latency = Date.now() - startTime;
+		this.metricsService.redirectLatency(latency);
 
-			// 302 redirect (temporary - allows tracking)
-			return res.redirect(302, longUrl);
-		} catch (error: unknown) {
-			// Let ProblemDetailsFilter handle AppException errors
-			// This ensures RFC 9457 compliance and consistent error format
-			throw error;
-		}
+		// 302 redirect (temporary - allows tracking)
+		// Let global exception filter handle errors
+		return res.redirect(302, longUrl);
 	}
 }

@@ -80,7 +80,9 @@ async function main() {
 			emailVerified: true,
 		},
 	});
-	console.log(`✅ Created FREE tier user: ${freeUser.email} (ID: ${freeUser.id})`);
+	console.log(
+		`✅ Created FREE tier user: ${freeUser.email} (ID: ${freeUser.id})`,
+	);
 
 	// 2. PAID Tier User
 	const paidUser = await prisma.user.create({
@@ -93,7 +95,9 @@ async function main() {
 			emailVerified: true,
 		},
 	});
-	console.log(`✅ Created PAID tier user: ${paidUser.email} (ID: ${paidUser.id})`);
+	console.log(
+		`✅ Created PAID tier user: ${paidUser.email} (ID: ${paidUser.id})`,
+	);
 
 	// 3. ENTERPRISE Tier User
 	const enterpriseUser = await prisma.user.create({
@@ -106,7 +110,9 @@ async function main() {
 			emailVerified: true,
 		},
 	});
-	console.log(`✅ Created ENTERPRISE tier user: ${enterpriseUser.email} (ID: ${enterpriseUser.id})\n`);
+	console.log(
+		`✅ Created ENTERPRISE tier user: ${enterpriseUser.email} (ID: ${enterpriseUser.id})\n`,
+	);
 
 	// Create sample links for FREE user
 	console.log("🔗 Creating links for FREE user...");
@@ -199,9 +205,7 @@ async function main() {
 			userId: enterpriseUser.id,
 		},
 	});
-	console.log(
-		`  ✅ Created collection: "${enterpriseCollection1.name}"`,
-	);
+	console.log(`  ✅ Created collection: "${enterpriseCollection1.name}"`);
 
 	const enterpriseCollection2 = await prisma.collection.create({
 		data: {
@@ -211,9 +215,7 @@ async function main() {
 			userId: enterpriseUser.id,
 		},
 	});
-	console.log(
-		`  ✅ Created collection: "${enterpriseCollection2.name}"`,
-	);
+	console.log(`  ✅ Created collection: "${enterpriseCollection2.name}"`);
 
 	const enterpriseLink1 = await prisma.link.create({
 		data: {
@@ -228,7 +230,9 @@ async function main() {
 			clickCount: 1547n,
 		},
 	});
-	console.log(`  ✅ Created: /${enterpriseLink1.shortCode} → ${enterpriseLink1.longUrl}`);
+	console.log(
+		`  ✅ Created: /${enterpriseLink1.shortCode} → ${enterpriseLink1.longUrl}`,
+	);
 
 	const enterpriseLink2 = await prisma.link.create({
 		data: {
@@ -242,7 +246,9 @@ async function main() {
 			clickCount: 892n,
 		},
 	});
-	console.log(`  ✅ Created: /${enterpriseLink2.shortCode} → ${enterpriseLink2.longUrl}`);
+	console.log(
+		`  ✅ Created: /${enterpriseLink2.shortCode} → ${enterpriseLink2.longUrl}`,
+	);
 
 	const enterpriseLink3 = await prisma.link.create({
 		data: {
@@ -256,7 +262,9 @@ async function main() {
 			clickCount: 2341n,
 		},
 	});
-	console.log(`  ✅ Created: /${enterpriseLink3.shortCode} → ${enterpriseLink3.longUrl}`);
+	console.log(
+		`  ✅ Created: /${enterpriseLink3.shortCode} → ${enterpriseLink3.longUrl}`,
+	);
 
 	// Create expired link for testing
 	const expiredLink = await prisma.link.create({
@@ -282,16 +290,24 @@ async function main() {
 	console.log("━".repeat(80));
 	console.log("\n🔑 Test Credentials:");
 	console.log("━".repeat(80));
-	console.log("Email: free@example.com       | Password: Password123! | Tier: FREE");
-	console.log("Email: paid@example.com       | Password: Password123! | Tier: PAID");
-	console.log("Email: enterprise@example.com | Password: Password123! | Tier: ENTERPRISE");
+	console.log(
+		"Email: free@example.com       | Password: Password123! | Tier: FREE",
+	);
+	console.log(
+		"Email: paid@example.com       | Password: Password123! | Tier: PAID",
+	);
+	console.log(
+		"Email: enterprise@example.com | Password: Password123! | Tier: ENTERPRISE",
+	);
 	console.log("━".repeat(80));
 	console.log("\n📝 Sample Test URLs:");
 	console.log("━".repeat(80));
 	console.log("http://localhost:3000/free001  (FREE user link)");
 	console.log("http://localhost:3000/paid001  (PAID user link)");
 	console.log("http://localhost:3000/ent001   (ENTERPRISE user link)");
-	console.log("http://localhost:3000/expired  (Expired link - should return 410)");
+	console.log(
+		"http://localhost:3000/expired  (Expired link - should return 410)",
+	);
 	console.log("━".repeat(80));
 	console.log("\n✅ Seeding finished successfully!\n");
 }

@@ -25,7 +25,7 @@ Sprint 2 successfully implemented a comprehensive authentication, authorization,
 - ✅ Attached to Express request object for error tracking
 
 #### 2. Error Response Class
-**File:** [`packages/api-standards/src/responses/error-response.class.ts`](../../packages/api-standards/src/responses/error-response.class.ts)
+**File:** [`packages/api-standards/src/index.ts`](../../packages/api-standards/src/index.ts)
 
 - ✅ RFC 9457 compliant error responses
 - ✅ Standardized structure: `type`, `title`, `status`, `detail`, `code`, `request_id`, `context`
@@ -33,7 +33,7 @@ Sprint 2 successfully implemented a comprehensive authentication, authorization,
 - ✅ Optional `instance` field for resource-specific errors
 
 #### 3. Error Code Registry
-**File:** [`packages/api-standards/src/errors/error-codes.ts`](../../packages/api-standards/src/errors/error-codes.ts)
+**File:** [`packages/api-standards/src/errors/error-registry.ts`](../../packages/api-standards/src/errors/error-registry.ts)
 
 - ✅ Centralized error code definitions (100+ error codes)
 - ✅ Organized by domain: auth, link, user, validation, rate_limit, system
@@ -70,7 +70,7 @@ rate_limit.quota_exceeded      // 429
 ```
 
 #### 2. Updated AppException
-**File:** [`packages/api-standards/src/errors/app-exception.class.ts`](../../packages/api-standards/src/errors/app-exception.class.ts)
+**File:** [`packages/api-standards/src/errors/custom-exceptions.ts`](../../packages/api-standards/src/errors/custom-exceptions.ts)
 
 - ✅ Base class for all application exceptions
 - ✅ String-based error codes (e.g., `"link.not_found"`)
@@ -79,7 +79,7 @@ rate_limit.quota_exceeded      // 429
 - ✅ Integration with ProblemDetailsFilter
 
 #### 3. String-Based Exception Classes
-**File:** [`packages/api-standards/src/errors/exceptions.ts`](../../packages/api-standards/src/errors/exceptions.ts)
+**File:** [`packages/api-standards/src/errors/error-response.ts`](../../packages/api-standards/src/errors/error-response.ts)
 
 Created **25+ exception classes** organized by domain:
 

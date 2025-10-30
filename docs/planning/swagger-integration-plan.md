@@ -155,7 +155,7 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 
 2. Add Swagger configuration AFTER app creation, BEFORE `app.listen()`:
 
-**⚠️ Note:** BigInt serialization is already handled in [main.ts:14-18](apps/api/src/main.ts#L14-L18), so IDs will display correctly as strings in Swagger.
+**⚠️ Note:** BigInt serialization is already handled in [main.ts:14-18](../../apps/api/src/main.ts#L14-L18), so IDs will display correctly as strings in Swagger.
 
 ```typescript
 async function bootstrap() {
@@ -2318,7 +2318,7 @@ Use this as a final check before marking the task complete:
 
 ### ADR 004 Compliance ✅
 
-This plan fully complies with [ADR 004: Elimination of common/ Directory](docs/decisions/004-common-directory-elimination.md):
+This plan fully complies with [ADR 004: Elimination of common/ Directory](../decisions/004-common-directory-elimination.md):
 
 **✅ Correct Approach:**
 ```

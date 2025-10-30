@@ -4,7 +4,46 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A production-ready URL shortener service built as a Turborepo monorepo with NestJS, targeting 100K QPS with <20ms p50 latency. Currently in **Sprint 2** focusing on authentication, authorization, and security infrastructure.
+A production-ready URL shortener service built as a Turborepo monorepo with NestJS, targeting 100K QPS with <20ms p50 latency. Currently in **Sprint 3** (70% complete - authentication & refresh tokens implemented, API keys pending) transitioning to **Sprint 4** planning.
+
+## Cursor Multi-Agent Workflow (Primary Development Method)
+
+This repository uses **Cursor Multi-Agent orchestration** for parallel development, with Claude Code as the Master Orchestrator.
+
+**Workflow:**
+1. **Master Orchestrator (Claude Code)**: Analyzes tasks, breaks them into parallel modules, creates agent plans
+2. **Prompt Transporter (User)**: Creates Cursor agents, assigns prompts, monitors execution
+3. **Parallel Agents (1-8)**: Execute independent tasks in isolated git worktrees
+4. **CodeRabbit CLI**: Reviews code quality, security, test coverage after agents complete
+
+**When to use Multi-Agent:**
+- New features with multiple independent modules (e.g., new API endpoints + tests + docs)
+- Refactoring multiple unrelated areas
+- Writing tests for different modules in parallel
+- Creating documentation for different sections
+
+**Complete Guide**: See [docs/guides/CURSOR-MULTI-AGENT-ORCHESTRATION.md](docs/guides/CURSOR-MULTI-AGENT-ORCHESTRATION.md)
+
+**Example workflow:**
+```bash
+# 1. User requests feature
+"Add analytics tracking for link clicks"
+
+# 2. Master analyzes and creates plan
+- Agent 1: Database schema
+- Agent 2: Service layer
+- Agent 3: API endpoints
+- Agent 4: Tests
+- Agent 5: Documentation
+- Agent 6: Integration
+
+# 3. User creates agents in Cursor and starts parallel execution
+
+# 4. After completion, run CodeRabbit review
+coderabbit review --branch feature/analytics --output review.md
+
+# 5. Address any issues and commit
+```
 
 ## MCP Context7 Integration
 
@@ -30,6 +69,7 @@ This repository has **MCP Context7** enabled to provide access to up-to-date off
 1. **Official docs via Context7** - Always check first to avoid outdated patterns
 2. **Existing codebase patterns** - Follow established conventions in this repo
 3. **Project documentation** - Reference `docs/` for architecture decisions
+4. **Multi-Agent orchestration** - Use for complex features with parallel work
 
 This prevents errors from outdated knowledge and ensures compatibility with current package versions.
 
@@ -60,43 +100,36 @@ pnpm biome:format     # Format only
 
 ### Database Operations
 ```bash
-# Generate Prisma Client
+# Root-level convenience scripts (recommended)
+pnpm db:generate              # Generate Prisma Client
+pnpm db:push                  # Push schema changes (dev only)
+pnpm db:migrate               # Create and apply migrations
+pnpm db:migrate:deploy        # Production migrations
+pnpm db:seed                  # Seed database
+pnpm db:studio                # Open Prisma Studio
+
+# Alternative: Direct package filter (same result)
 pnpm --filter=@xidoke/database db:generate
-
-# Push schema changes (dev only)
-pnpm --filter=@xidoke/database db:push
-
-# Create and apply migrations
-pnpm --filter=@xidoke/database db:migrate
-
-# Production migrations
-pnpm --filter=@xidoke/database db:migrate:deploy
-
-# Seed database
-pnpm --filter=@xidoke/database db:seed
-
-# Open Prisma Studio
-pnpm --filter=@xidoke/database db:studio
 ```
 
 ### Testing (API)
 ```bash
-cd apps/api
-
-# Run all tests
-pnpm test
-
-# Watch mode
-pnpm test:watch
-
-# Coverage report
-pnpm test:cov
+# Root-level convenience scripts (recommended - no cd needed!)
+pnpm test                     # Run all unit tests
+pnpm test:watch               # Watch mode
+pnpm test:cov                 # Coverage report
+pnpm test:debug               # Debug tests
 
 # E2E tests
-pnpm test:e2e
+pnpm test:e2e                 # All E2E tests
+pnpm test:e2e:fast            # Fast E2E tests (<1s each)
+pnpm test:e2e:slow            # Slow E2E tests (database-heavy)
+pnpm test:e2e:integration     # Integration tests (full flows)
+pnpm test:e2e:watch           # Watch mode (specific tests)
+pnpm test:e2e:ci              # CI mode (parallel workers, coverage)
 
-# Debug tests
-pnpm test:debug
+# Alternative: Direct from API directory (same result)
+cd apps/api && pnpm test
 ```
 
 ### API Documentation (Swagger)
@@ -128,6 +161,19 @@ curl http://localhost:3000/docs-json
 3. Expand any endpoint to see details and "Try it out"
 4. Fill in parameters and request body, then click "Execute"
 5. View response with status code, headers, and body
+
+**Postman Collection Sync:**
+The Postman collection can be synchronized from the Swagger/OpenAPI spec:
+```bash
+# Manual sync (requires API running)
+node scripts/sync-postman.js
+```
+
+Collection location: `postman/URL-Shortener-API.postman_collection.json`
+
+See [postman/SYNC-GUIDE.md](postman/SYNC-GUIDE.md) for detailed sync documentation.
+
+**Tip**: You can automate syncing with Git Hooks - see [docs/guides/LOCAL-AUTOMATION-SETUP.md](docs/guides/LOCAL-AUTOMATION-SETUP.md)
 
 **Note:** Swagger is only enabled in development mode for security reasons. In production, refer to the comprehensive API documentation at `docs/guides/api-documentation.md`.
 
@@ -268,18 +314,27 @@ When working with workspace packages (`packages/auth/`, `packages/rate-limit/`, 
 
 ## Current Sprint Context
 
-**Sprint 2: Authentication & Security** (see `docs/planning/current-sprint.md`)
+**Sprint 3: Authentication & User Management** - 70% Complete (see `docs/planning/sprint-3-completion.md`)
 
-Focus areas:
-1. JWT-based authentication with Passport.js
-2. Role-based access control (RBAC) using decorators
-3. Rate limiting per user tier (Redis-backed)
-4. Standardized API responses and error codes
+**Status**: Phase 1-2 ✅ Complete, Phase 3 ⏳ Pending
+
+**Completed (Sprint 3)**:
+1. ✅ JWT-based authentication with Passport.js
+2. ✅ Refresh token rotation with security
+3. ✅ Password hashing and validation
+4. ✅ Authentication endpoints (register, login, refresh, logout)
+
+**Pending (Sprint 3 → Sprint 4)**:
+- ⏳ API Key system (Stripe-style)
+- 📋 Role-based access control (RBAC) with decorators
+- 📋 Rate limiting per user tier (Redis-backed)
+- ✅ Standardized API responses and error codes (Complete)
 
 **Important Sprint Files:**
-- `packages/auth/` - Authentication package (in progress)
-- `packages/rate-limit/` - Rate limiting package (in progress)
-- `packages/api-standards/` - API standardization (in progress)
+- `packages/auth/` - Authentication package ✅ Complete
+- `apps/api/src/modules/auth/` - Auth module ✅ Complete
+- `packages/rate-limit/` - Rate limiting package (ready, not integrated)
+- `packages/api-standards/` - API standardization ✅ Complete
 
 ## Development Guidelines
 
@@ -331,7 +386,7 @@ Copy `.env.example` to `.env` and configure:
 - `DATABASE_URL` - PostgreSQL connection string
 - `REGION_ID` / `WORKER_ID` - Snowflake ID generation
 - `REDIS_HOST` / `REDIS_PORT` - Redis cache (optional, falls back to local cache)
-- `JWT_SECRET` - JWT signing key (Sprint 2)
+- `JWT_SECRET` - JWT signing key (required for authentication)
 
 ### Code Quality Tools
 
@@ -427,8 +482,27 @@ Comprehensive docs in `docs/`:
 - **`planning/current-sprint.md`** - Current sprint tasks and priorities
 - **`guides/quick-start.md`** - Setup guide
 - **`decisions/`** - Architecture Decision Records (ADRs)
+- **`research/`** - Research framework for evaluating alternatives before implementation
 
 When adding features, consider updating relevant documentation.
+
+### Research Before Implementation
+
+Before implementing major features, use the research framework to evaluate alternatives:
+
+1. **Add research task to DRAFT.md**: Tag with `[RESEARCH]`
+2. **Use research template**: Copy `docs/research/TEMPLATE.md`
+3. **Evaluate at least 3 alternatives**: Compare pros/cons, benchmarks, costs
+4. **Document recommendation**: Clear decision with rationale
+5. **Create ADR**: Convert research findings to Architecture Decision Record
+6. **Implement**: Reference ADR in code and PRs
+
+**Example research topics**:
+- Technology choices (ORMs, queue systems, monitoring tools)
+- Performance optimizations (caching strategies, database indexing)
+- Architecture patterns (microservices vs monolith, event-driven vs request/response)
+
+See `docs/research/README.md` for complete workflow and `docs/research/caching-strategies-research.md` for example.
 
 ## Troubleshooting
 

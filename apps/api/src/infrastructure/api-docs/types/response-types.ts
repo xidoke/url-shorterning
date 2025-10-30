@@ -19,7 +19,10 @@ export class PaginationMeta {
 	@ApiProperty({ example: true, description: "Whether there is a next page" })
 	hasNext!: boolean;
 
-	@ApiProperty({ example: false, description: "Whether there is a previous page" })
+	@ApiProperty({
+		example: false,
+		description: "Whether there is a previous page",
+	})
 	hasPrev!: boolean;
 }
 

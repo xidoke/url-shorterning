@@ -223,7 +223,7 @@ const PACKAGES_NEEDING_ENV = [
 ## Related Decisions
 
 - [ADR 001: Monorepo Structure](./001-monorepo.md) - Turborepo workspace setup
-- [ADR 002: Build Tool Evaluation](./002-build-tool-evaluation-swc-vs-tsup.md) - Cross-platform considerations
+<!-- ADR 002 (Build Tool Evaluation) not yet documented -->
 
 ## References
 

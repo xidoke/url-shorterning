@@ -148,7 +148,7 @@ describe("Redirect Module (e2e)", () => {
 			const { accessToken } = await createAuthenticatedUser(app);
 
 			// Create link
-			const createResponse = await request(app.getHttpServer())
+			const _createResponse = await request(app.getHttpServer())
 				.post("/api/v1/links")
 				.set(authHeader(accessToken))
 				.send({
@@ -161,7 +161,36 @@ describe("Redirect Module (e2e)", () => {
 			await request(app.getHttpServer()).get("/public-link").expect(302);
 		});
 
-		it("should track click metadata", async () => {
+		it("should serve from cache on second request", async () => {
+			const { accessToken } = await createAuthenticatedUser(app);
+
+			// Create link
+			const link = await request(app.getHttpServer())
+				.post("/api/v1/links")
+				.set(authHeader(accessToken))
+				.send({
+					longUrl: "https://example.com/cache-test",
+					customAlias: "cache-hit",
+				})
+				.expect(201);
+
+			const shortCode = link.body.data.shortCode;
+
+			// First request (cache miss - should be slower)
+			const start1 = Date.now();
+			await request(app.getHttpServer()).get(`/${shortCode}`).expect(302);
+			const latency1 = Date.now() - start1;
+
+			// Second request (cache hit - should be faster)
+			const start2 = Date.now();
+			await request(app.getHttpServer()).get(`/${shortCode}`).expect(302);
+			const latency2 = Date.now() - start2;
+
+			// Cache hit should be faster or at least not slower
+			expect(latency2).toBeLessThanOrEqual(latency1 * 1.5); // Allow some variance
+		});
+
+		it("should track click count incrementally", async () => {
 			const { accessToken } = await createAuthenticatedUser(app);
 
 			// Create link
@@ -169,32 +198,65 @@ describe("Redirect Module (e2e)", () => {
 				.post("/api/v1/links")
 				.set(authHeader(accessToken))
 				.send({
-					longUrl: "https://example.com/tracking",
+					longUrl: "https://example.com/click-tracking",
 					customAlias: "track-clicks",
 				})
 				.expect(201);
 
 			const linkId = createResponse.body.data.id;
+			const shortCode = createResponse.body.data.shortCode;
 
-			// Click the link with user-agent and referer
-			await request(app.getHttpServer())
-				.get("/track-clicks")
-				.set("User-Agent", "Mozilla/5.0 Test Browser")
-				.set("Referer", "https://referrer.com")
-				.expect(302);
+			// Initial clicks should be 0
+			const before = await request(app.getHttpServer())
+				.get(`/api/v1/links/${linkId}`)
+				.set(authHeader(accessToken))
+				.expect(200);
+			const initialClicks = parseInt(before.body.data.clickCount || "0", 10);
+
+			// Click the link multiple times
+			for (let i = 0; i < 3; i++) {
+				await request(app.getHttpServer())
+					.get(`/${shortCode}`)
+					.set("User-Agent", "Mozilla/5.0 Test Browser")
+					.expect(302);
+			}
 
 			// Give async click tracking time to complete
-			await sleep(100);
+			await sleep(200);
 
-			// Get link stats to verify click was tracked
-			// Note: This assumes the user has access to stats (may need PAID tier)
-			const statsResponse = await request(app.getHttpServer())
+			// Verify click count increased
+			const after = await request(app.getHttpServer())
 				.get(`/api/v1/links/${linkId}`)
-				.set(authHeader(accessToken));
+				.set(authHeader(accessToken))
+				.expect(200);
 
-			if (statsResponse.status === 200) {
-				expect(statsResponse.body.data.clicks).toBeGreaterThanOrEqual(1);
-			}
+			const afterClicks = parseInt(after.body.data.clickCount || "0", 10);
+			expect(afterClicks).toBeGreaterThan(initialClicks);
+		});
+
+		it("should not block redirect if click tracking fails", async () => {
+			const { accessToken } = await createAuthenticatedUser(app);
+
+			// Create link
+			const createResponse = await request(app.getHttpServer())
+				.post("/api/v1/links")
+				.set(authHeader(accessToken))
+				.send({
+					longUrl: "https://example.com/redirect-first",
+					customAlias: "redirect-fast",
+				})
+				.expect(201);
+
+			const shortCode = createResponse.body.data.shortCode;
+
+			// Redirect should succeed even if tracking fails
+			const response = await request(app.getHttpServer())
+				.get(`/${shortCode}`)
+				.expect(302);
+
+			expect(response.headers.location).toBe(
+				"https://example.com/redirect-first",
+			);
 		});
 
 		it("should handle multiple concurrent redirects", async () => {

@@ -93,9 +93,7 @@ describe("Integration Tests (e2e)", () => {
 				.set(authHeader(accessToken))
 				.expect(200);
 
-			expect(getLinkResponse.body.data.description).toBe(
-				"Updated description",
-			);
+			expect(getLinkResponse.body.data.description).toBe("Updated description");
 
 			// 8. Disable link
 			await request(app.getHttpServer())
@@ -239,8 +237,7 @@ describe("Integration Tests (e2e)", () => {
 
 	describe("Token Refresh Workflow", () => {
 		it("should handle token refresh and continue working", async () => {
-			const { accessToken, refreshToken } =
-				await createAuthenticatedUser(app);
+			const { accessToken, refreshToken } = await createAuthenticatedUser(app);
 
 			// Create link with original token
 			const createResponse = await request(app.getHttpServer())
@@ -395,9 +392,7 @@ describe("Integration Tests (e2e)", () => {
 			const linkId = createResponse.body.data.id;
 
 			// Access to populate cache
-			await request(app.getHttpServer())
-				.get("/cache-invalidation")
-				.expect(302);
+			await request(app.getHttpServer()).get("/cache-invalidation").expect(302);
 
 			// Disable link
 			await request(app.getHttpServer())
@@ -407,9 +402,7 @@ describe("Integration Tests (e2e)", () => {
 				.expect(200);
 
 			// Cache should be invalidated, should return 410
-			await request(app.getHttpServer())
-				.get("/cache-invalidation")
-				.expect(410);
+			await request(app.getHttpServer()).get("/cache-invalidation").expect(410);
 
 			// Re-enable
 			await request(app.getHttpServer())
@@ -419,9 +412,7 @@ describe("Integration Tests (e2e)", () => {
 				.expect(200);
 
 			// Should work again
-			await request(app.getHttpServer())
-				.get("/cache-invalidation")
-				.expect(302);
+			await request(app.getHttpServer()).get("/cache-invalidation").expect(302);
 		});
 	});
 });

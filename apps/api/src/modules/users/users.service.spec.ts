@@ -96,9 +96,9 @@ describe("UsersService", () => {
 		it("should throw UserNotFoundException when user not found", async () => {
 			prisma.user.findUnique.mockResolvedValue(null);
 
-			await expect(
-				service.findById(BigInt("99999")),
-			).rejects.toBeInstanceOf(UserNotFoundException);
+			await expect(service.findById(BigInt("99999"))).rejects.toBeInstanceOf(
+				UserNotFoundException,
+			);
 		});
 
 		it("should include userId in error context", async () => {
@@ -253,7 +253,7 @@ describe("UsersService", () => {
 		});
 
 		it("should handle long email addresses", async () => {
-			const longEmail = "a".repeat(100) + "@example.com";
+			const longEmail = `${"a".repeat(100)}@example.com`;
 			prisma.user.findUnique.mockResolvedValue({
 				...mockUser,
 				email: longEmail,

@@ -1,9 +1,9 @@
-import { Injectable } from "@nestjs/common";
-import { PrismaService } from "@xidoke/database";
-import * as bcrypt from "bcrypt";
 import { randomBytes } from "node:crypto";
+import { Injectable } from "@nestjs/common";
 import { InsufficientPermissionsException } from "@xidoke/api-standards";
+import { PrismaService } from "@xidoke/database";
 import type { UserTier } from "@xidoke/types";
+import * as bcrypt from "bcrypt";
 
 /**
  * Refresh Token Service

@@ -10,9 +10,7 @@ async function resetUsers() {
 	console.log(`✅ Deleted ${deleted.count} users`);
 
 	// Reset the sequence
-	await prisma.$executeRawUnsafe(
-		`ALTER SEQUENCE users_id_seq RESTART WITH 1`,
-	);
+	await prisma.$executeRawUnsafe(`ALTER SEQUENCE users_id_seq RESTART WITH 1`);
 	console.log("✅ Reset users_id_seq sequence");
 
 	console.log("🎉 Users table reset complete!");

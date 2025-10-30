@@ -3,26 +3,25 @@ import {
 	Controller,
 	Delete,
 	Get,
+	HttpCode,
+	HttpStatus,
 	Param,
 	Post,
 	Put,
 	Query,
 	UseGuards,
-	HttpCode,
-	HttpStatus,
 } from "@nestjs/common";
 import {
-	ApiTags,
-	ApiOperation,
+	ApiBadRequestResponse,
 	ApiBearerAuth,
 	ApiCreatedResponse,
-	ApiOkResponse,
-	ApiBadRequestResponse,
-	ApiUnauthorizedResponse,
 	ApiForbiddenResponse,
 	ApiNotFoundResponse,
+	ApiOkResponse,
+	ApiOperation,
 	ApiParam,
-	ApiQuery,
+	ApiTags,
+	ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import type { User } from "@prisma/client";
 import {
@@ -32,13 +31,14 @@ import {
 	CurrentUser,
 	PoliciesGuard,
 } from "@xidoke/auth";
+import {
+	ErrorResponse,
+	LinkResponse,
+} from "../../infrastructure/api-docs/types/response-types";
 import { CreateLinkDto } from "./dto/create-link.dto";
+import { PaginationQueryDto } from "./dto/pagination-query.dto";
 import { UpdateLinkDto } from "./dto/update-link.dto";
 import { LinksService } from "./links.service";
-import {
-	LinkResponse,
-	ErrorResponse,
-} from "../../infrastructure/api-docs/types/response-types";
 
 /**
  * Links Controller
@@ -79,7 +79,8 @@ export class LinksController {
 		type: LinkResponse,
 	})
 	@ApiBadRequestResponse({
-		description: "Validation failed (invalid URL, custom alias already taken, etc.)",
+		description:
+			"Validation failed (invalid URL, custom alias already taken, etc.)",
 		type: ErrorResponse,
 	})
 	@ApiUnauthorizedResponse({
@@ -108,20 +109,6 @@ export class LinksController {
 		summary: "List all links for current user",
 		description:
 			"Retrieves all links created by the authenticated user with pagination support. Returns links sorted by creation date (newest first).",
-	})
-	@ApiQuery({
-		name: "page",
-		required: false,
-		type: Number,
-		description: "Page number (starts from 1)",
-		example: 1,
-	})
-	@ApiQuery({
-		name: "pageSize",
-		required: false,
-		type: Number,
-		description: "Number of items per page (default: 10, max: 100)",
-		example: 10,
 	})
 	@ApiOkResponse({
 		description: "Paginated list of links",
@@ -162,14 +149,13 @@ export class LinksController {
 		type: ErrorResponse,
 	})
 	async findAll(
-		@Query("page") page = "1",
-		@Query("pageSize") pageSize = "10",
+		@Query() pagination: PaginationQueryDto,
 		@CurrentUser() user: User,
 	) {
 		return this.linksService.findAllByUser(
 			BigInt(user.id),
-			Number.parseInt(page, 10),
-			Number.parseInt(pageSize, 10),
+			pagination.page ?? 1,
+			pagination.pageSize ?? 10,
 		);
 	}
 
@@ -231,7 +217,8 @@ export class LinksController {
 		type: ErrorResponse,
 	})
 	@ApiForbiddenResponse({
-		description: "User tier (FREE) does not have access to analytics. Upgrade to PAID or ENTERPRISE.",
+		description:
+			"User tier (FREE) does not have access to analytics. Upgrade to PAID or ENTERPRISE.",
 		type: ErrorResponse,
 	})
 	@ApiNotFoundResponse({
@@ -311,7 +298,8 @@ export class LinksController {
 		type: LinkResponse,
 	})
 	@ApiBadRequestResponse({
-		description: "Validation failed (invalid status, invalid date format, etc.)",
+		description:
+			"Validation failed (invalid status, invalid date format, etc.)",
 		type: ErrorResponse,
 	})
 	@ApiUnauthorizedResponse({

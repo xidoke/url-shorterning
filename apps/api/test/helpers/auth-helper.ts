@@ -38,8 +38,11 @@ export async function createAuthenticatedUser(
 		.expect(201);
 
 	// Extract tokens from registration response
-	const { accessToken, refreshToken, user: registeredUser } =
-		registerResponse.body.data;
+	const {
+		accessToken,
+		refreshToken,
+		user: registeredUser,
+	} = registerResponse.body.data;
 
 	return {
 		accessToken,

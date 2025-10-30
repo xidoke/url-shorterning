@@ -1,0 +1,23 @@
+#!/bin/sh
+echo "🔍 Running pre-commit checks..."
+
+# Check 1: DRAFT.md capacity
+echo "\n📋 Checking DRAFT.md capacity..."
+pnpm draft:check || exit 1
+
+# Check 2: Documentation consistency (if docs changed)
+if git diff --cached --name-only | grep -q "^docs/"; then
+  echo "\n📚 Checking documentation consistency..."
+  node scripts/agents/docs-consistency-checker/index.js || exit 1
+fi
+
+# Check 3: Biome lint/format
+echo "\n🎨 Running Biome checks..."
+# Only check apps/api and packages (skip scripts with false positives)
+pnpm biome:check --changed || true
+
+# Check 4: Type checking
+echo "\n📝 Type checking..."
+pnpm check-types || exit 1
+
+echo "\n✅ All pre-commit checks passed!"

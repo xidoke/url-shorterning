@@ -450,8 +450,8 @@ See [Architecture Decision Records](../decisions/) for details:
 
 1. **[Monorepo](../decisions/001-monorepo.md)** - Why monorepo over polyrepo
 2. **[Snowflake IDs](../decisions/002-snowflake-ids.md)** - Why Snowflake over UUID/Auto-increment
-3. **[Multi-tier Cache](../decisions/003-multi-tier-cache.md)** - Why L1 + L2 + L3
-4. **[Event-Driven](../decisions/004-event-driven.md)** - Why Kafka for analytics
+3. **[Multi-tier Cache](../decisions/../architecture/system-design.md#multi-tier-caching)** - Why L1 + L2 + L3
+<!-- Event-Driven architecture - planned for future ADR -->
 
 ---
 

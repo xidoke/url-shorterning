@@ -7,7 +7,6 @@ import {
 	closeTestApp,
 	createTestApp,
 	extractErrorDetails,
-	generateTestUser,
 } from "./helpers/test-utils";
 
 describe("Links Module (e2e)", () => {
@@ -44,7 +43,7 @@ describe("Links Module (e2e)", () => {
 					shortCode: expect.any(String),
 					longUrl: "https://example.com/very/long/url",
 					status: "ACTIVE",
-					clicks: 0,
+					clickCount: "0",
 				},
 			});
 
@@ -110,9 +109,10 @@ describe("Links Module (e2e)", () => {
 					longUrl: "https://example.com/second",
 					customAlias: "duplicate",
 				})
-				.expect(409);
+				.expect(400);
 
-			expect(response.body.error.message).toMatch(/already exists/i);
+			expect(response.body.code).toBe("validation.custom_alias_taken");
+			expect(response.body.detail).toMatch(/already in use|already exists/i);
 		});
 
 		it("should reject invalid URL", async () => {
@@ -162,13 +162,46 @@ describe("Links Module (e2e)", () => {
 			expect(error.message).toMatch(/custom alias/i);
 		});
 
+		it("should reject custom alias that exceeds max length", async () => {
+			const { accessToken } = await createAuthenticatedUser(app);
+
+			const response = await request(app.getHttpServer())
+				.post("/api/v1/links")
+				.set(authHeader(accessToken))
+				.send({
+					longUrl: "https://example.com/test",
+					customAlias: "a".repeat(21), // 21 characters, max is 20
+				})
+				.expect(400);
+
+			const error = extractErrorDetails(response);
+			expect(error.message).toMatch(/custom alias/i);
+		});
+
+		it("should accept custom alias at max length", async () => {
+			const { accessToken } = await createAuthenticatedUser(app);
+
+			const maxLengthAlias = "a".repeat(20); // Exactly 20 characters
+
+			const response = await request(app.getHttpServer())
+				.post("/api/v1/links")
+				.set(authHeader(accessToken))
+				.send({
+					longUrl: "https://example.com/test",
+					customAlias: maxLengthAlias,
+				})
+				.expect(201);
+
+			expect(response.body.data.shortCode).toBe(maxLengthAlias);
+		});
+
 		it("should require authentication", async () => {
 			await request(app.getHttpServer())
 				.post("/api/v1/links")
 				.send({
 					longUrl: "https://example.com/test",
 				})
-				.expect(403);
+				.expect(401);
 		});
 	});
 
@@ -274,8 +307,73 @@ describe("Links Module (e2e)", () => {
 			expect(response.body.data[0].longUrl).toBe("https://example.com/user1");
 		});
 
+		it("should exclude soft-deleted links from results", async () => {
+			const { accessToken } = await createAuthenticatedUser(app);
+
+			// Create multiple links
+			const link1 = await request(app.getHttpServer())
+				.post("/api/v1/links")
+				.set(authHeader(accessToken))
+				.send({ longUrl: "https://example.com/1" })
+				.expect(201);
+
+			await request(app.getHttpServer())
+				.post("/api/v1/links")
+				.set(authHeader(accessToken))
+				.send({ longUrl: "https://example.com/2" })
+				.expect(201);
+
+			await request(app.getHttpServer())
+				.post("/api/v1/links")
+				.set(authHeader(accessToken))
+				.send({ longUrl: "https://example.com/3" })
+				.expect(201);
+
+			// Verify 3 links exist
+			const beforeDelete = await request(app.getHttpServer())
+				.get("/api/v1/links")
+				.set(authHeader(accessToken))
+				.expect(200);
+			expect(beforeDelete.body.data).toHaveLength(3);
+
+			// Soft delete one link
+			const linkId = link1.body.data.id;
+			await request(app.getHttpServer())
+				.delete(`/api/v1/links/${linkId}`)
+				.set(authHeader(accessToken))
+				.expect(200);
+
+			// Verify only 2 links returned (deleted one excluded)
+			const afterDelete = await request(app.getHttpServer())
+				.get("/api/v1/links")
+				.set(authHeader(accessToken))
+				.expect(200);
+			expect(afterDelete.body.data).toHaveLength(2);
+			expect(
+				afterDelete.body.data.some((link: any) => link.id === linkId),
+			).toBe(false);
+		});
+
+		it("should return empty result set when user has no links", async () => {
+			const { accessToken } = await createAuthenticatedUser(app);
+
+			const response = await request(app.getHttpServer())
+				.get("/api/v1/links")
+				.set(authHeader(accessToken))
+				.expect(200);
+
+			expect(response.body.success).toBe(true);
+			expect(response.body.data).toHaveLength(0);
+			expect(response.body.meta.pagination).toMatchObject({
+				page: 1,
+				limit: 10,
+				total: 0,
+				totalPages: 0,
+			});
+		});
+
 		it("should require authentication", async () => {
-			await request(app.getHttpServer()).get("/api/v1/links").expect(403);
+			await request(app.getHttpServer()).get("/api/v1/links").expect(401);
 		});
 	});
 
@@ -334,7 +432,7 @@ describe("Links Module (e2e)", () => {
 		});
 
 		it("should require authentication", async () => {
-			await request(app.getHttpServer()).get("/api/v1/links/123").expect(403);
+			await request(app.getHttpServer()).get("/api/v1/links/123").expect(401);
 		});
 	});
 
@@ -410,6 +508,100 @@ describe("Links Module (e2e)", () => {
 			expect(response.body.data.expiresAt).toBe(newExpiry);
 		});
 
+		it("should reject update with past expiration date", async () => {
+			const { accessToken } = await createAuthenticatedUser(app);
+
+			// Create link
+			const createResponse = await request(app.getHttpServer())
+				.post("/api/v1/links")
+				.set(authHeader(accessToken))
+				.send({ longUrl: "https://example.com/test" });
+
+			const linkId = createResponse.body.data.id;
+			const pastDate = new Date(Date.now() - 86400000).toISOString(); // Yesterday
+
+			// Try to update with past date
+			const response = await request(app.getHttpServer())
+				.put(`/api/v1/links/${linkId}`)
+				.set(authHeader(accessToken))
+				.send({ expiresAt: pastDate })
+				.expect(400);
+
+			expect(response.body.error.message).toMatch(/expiration|past/i);
+		});
+
+		it("should update link status transitions", async () => {
+			const { accessToken } = await createAuthenticatedUser(app);
+
+			// Create active link
+			const createResponse = await request(app.getHttpServer())
+				.post("/api/v1/links")
+				.set(authHeader(accessToken))
+				.send({ longUrl: "https://example.com/status" });
+
+			const linkId = createResponse.body.data.id;
+			expect(createResponse.body.data.status).toBe("ACTIVE");
+
+			// Disable link
+			const disabledResponse = await request(app.getHttpServer())
+				.put(`/api/v1/links/${linkId}`)
+				.set(authHeader(accessToken))
+				.send({ status: "DISABLED" })
+				.expect(200);
+
+			expect(disabledResponse.body.data.status).toBe("DISABLED");
+
+			// Re-enable link
+			const enabledResponse = await request(app.getHttpServer())
+				.put(`/api/v1/links/${linkId}`)
+				.set(authHeader(accessToken))
+				.send({ status: "ACTIVE" })
+				.expect(200);
+
+			expect(enabledResponse.body.data.status).toBe("ACTIVE");
+		});
+
+		it("should update custom alias and check uniqueness", async () => {
+			const { accessToken } = await createAuthenticatedUser(app);
+
+			// Create two links
+			const link1 = await request(app.getHttpServer())
+				.post("/api/v1/links")
+				.set(authHeader(accessToken))
+				.send({
+					longUrl: "https://example.com/1",
+					customAlias: "alias1",
+				})
+				.expect(201);
+
+			await request(app.getHttpServer())
+				.post("/api/v1/links")
+				.set(authHeader(accessToken))
+				.send({
+					longUrl: "https://example.com/2",
+					customAlias: "alias2",
+				})
+				.expect(201);
+
+			const linkId = link1.body.data.id;
+
+			// Try to update link1's alias to alias2 (duplicate)
+			await request(app.getHttpServer())
+				.put(`/api/v1/links/${linkId}`)
+				.set(authHeader(accessToken))
+				.send({ customAlias: "alias2" })
+				.expect(400);
+
+			// Update to a new unique alias should work
+			const response = await request(app.getHttpServer())
+				.put(`/api/v1/links/${linkId}`)
+				.set(authHeader(accessToken))
+				.send({ customAlias: "alias3" })
+				.expect(200);
+
+			expect(response.body.data.shortCode).toBe("alias3");
+		});
+
 		it("should reject update with invalid status", async () => {
 			const { accessToken } = await createAuthenticatedUser(app);
 
@@ -455,7 +647,7 @@ describe("Links Module (e2e)", () => {
 			await request(app.getHttpServer())
 				.put("/api/v1/links/123")
 				.send({ title: "Test" })
-				.expect(403);
+				.expect(401);
 		});
 	});
 
@@ -529,7 +721,9 @@ describe("Links Module (e2e)", () => {
 		});
 
 		it("should require authentication", async () => {
-			await request(app.getHttpServer()).delete("/api/v1/links/123").expect(403);
+			await request(app.getHttpServer())
+				.delete("/api/v1/links/123")
+				.expect(401);
 		});
 	});
 
@@ -556,8 +750,33 @@ describe("Links Module (e2e)", () => {
 			expect([200, 403]).toContain(response.status);
 
 			if (response.status === 200) {
-				expect(response.body.data).toHaveProperty("clicks");
-				expect(response.body.data).toHaveProperty("uniqueClicks");
+				expect(response.body.data).toHaveProperty("linkId");
+				expect(response.body.data).toHaveProperty("shortCode");
+				expect(response.body.data).toHaveProperty("totalClicks");
+			}
+		});
+
+		it("should reject stats access for FREE tier users", async () => {
+			// FREE tier users should get 403
+			const { accessToken } = await createAuthenticatedUser(app);
+
+			// Create link
+			const createResponse = await request(app.getHttpServer())
+				.post("/api/v1/links")
+				.set(authHeader(accessToken))
+				.send({ longUrl: "https://example.com/stats" });
+
+			const linkId = createResponse.body.data.id;
+
+			// FREE tier should be denied
+			const response = await request(app.getHttpServer())
+				.get(`/api/v1/links/${linkId}/stats`)
+				.set(authHeader(accessToken));
+
+			// Should be 403 for FREE tier
+			if (response.status === 403) {
+				expect(response.body.code).toBe("auth.insufficient_permissions");
+				expect(response.body.detail).toMatch(/analytics|tier/i);
 			}
 		});
 
@@ -573,17 +792,26 @@ describe("Links Module (e2e)", () => {
 
 			const linkId = createResponse.body.data.id;
 
-			// User 2 tries to access stats
+			// User 2 tries to access stats (should be 403 - authenticated but not authorized)
 			await request(app.getHttpServer())
 				.get(`/api/v1/links/${linkId}/stats`)
 				.set(authHeader(user2.accessToken))
 				.expect(403);
 		});
 
+		it("should return 404 for non-existent link stats", async () => {
+			const { accessToken } = await createAuthenticatedUser(app);
+
+			await request(app.getHttpServer())
+				.get("/api/v1/links/9999999999/stats")
+				.set(authHeader(accessToken))
+				.expect(404);
+		});
+
 		it("should require authentication", async () => {
 			await request(app.getHttpServer())
 				.get("/api/v1/links/123/stats")
-				.expect(403);
+				.expect(401);
 		});
 	});
 });

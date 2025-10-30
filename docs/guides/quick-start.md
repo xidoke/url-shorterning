@@ -194,13 +194,18 @@ pnpm install
 
 ## Next Steps
 
-See [SPRINT-1-COMPLETE.md](SPRINT-1-COMPLETE.md) for:
-- Complete feature list
+See [Current Sprint](../planning/current-sprint.md) for:
+- Sprint 3 progress (70% complete)
+- What's being built now
+- Sprint 4 planning
 - Architecture decisions
-- Sprint 2 roadmap
-- Performance targets
 
-See [SETUP.md](SETUP.md) for:
+See [Sprint 3 Completion](../planning/sprint-3-completion.md) for:
+- Authentication implementation details
+- Performance results
+- Technical decisions
+
+See [../guides/quick-start.md](../guides/quick-start.md) for:
 - Detailed setup instructions
 - API documentation
 - Testing guide
@@ -208,9 +213,9 @@ See [SETUP.md](SETUP.md) for:
 
 ## Need Help?
 
-1. Check [SETUP.md](SETUP.md) for detailed instructions
-2. Check [CLAUDE.md](CLAUDE.md) for project overview
-3. Check [SPRINT-1-COMPLETE.md](SPRINT-1-COMPLETE.md) for implementation details
+1. Check [../guides/quick-start.md](../guides/quick-start.md) for detailed instructions
+2. Check [../../CLAUDE.md](../../CLAUDE.md) for project overview
+3. Check [../planning/sprints/sprint-1.md](../planning/sprints/sprint-1.md) for implementation details
 
 ---
 
