@@ -68,7 +68,13 @@ export class Base62Encoder {
 
 		while (num > 0n) {
 			const remainder = Number(num % this.base);
-			chars.push(this.charset[remainder]);
+			const char = this.charset[remainder];
+			if (char === undefined) {
+				throw new Error(
+					`Invalid remainder ${remainder} for charset of length ${this.charset.length}`,
+				);
+			}
+			chars.push(char);
 			num = num / this.base;
 		}
 
@@ -101,7 +107,13 @@ export class Base62Encoder {
 		let result = "";
 		for (let i = 0; i < length; i++) {
 			const randomIndex = randomInt(this.charset.length);
-			result += this.charset[randomIndex];
+			const char = this.charset[randomIndex];
+			if (char === undefined) {
+				throw new Error(
+					`Invalid random index ${randomIndex} for charset of length ${this.charset.length}`,
+				);
+			}
+			result += char;
 		}
 		return result;
 	}
