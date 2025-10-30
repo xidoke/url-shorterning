@@ -456,20 +456,53 @@ describe('Complete User Journey (E2E)', () => {
 
 ---
 
+
+---
+
 ## Testing Rate Limiting
 
 ### Pattern: Exhaust Rate Limit
 
+To test rate limiting in E2E tests:
+
+1. **Setup**: Create a clean test environment with known rate limits
+2. **Execute**: Make N+1 requests (where N is the limit)
+3. **Assert**: Expect 429 on the (N+1)th request with proper error code and headers
+
+**Example: Registration Rate Limit**:
 ```typescript
 describe('Rate Limiting', () => {
-  let freeToken: string;
+  it('should enforce registration rate limit (3/hour)', async () => {
+    // Make 3 registrations (should succeed)
+    for (let i = 0; i < 3; i++) {
+      await request(app.getHttpServer())
+        .post('/api/v1/auth/register')
+        .send({
+          email: `user${i}@example.com`,
+          password: 'SecurePass123!',
+          name: `User ${i}`
+        })
+        .expect(201);
+    }
 
-  beforeAll(() => {
-    freeToken = generateTestToken({ userId: 1n, tier: 'FREE' });
+    // 4th registration should be rate limited
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({
+        email: 'user4@example.com',
+        password: 'SecurePass123!',
+        name: 'User 4'
+      })
+      .expect(429)
+      .expect((res) => {
+        expect(res.body.error.code).toBe('rate_limit.exceeded');
+        expect(res.headers).toHaveProperty('x-ratelimit-remaining', '0');
+        expect(res.headers).toHaveProperty('x-ratelimit-reset');
+      });
   });
 
   it('should rate limit after 10 requests (FREE tier)', async () => {
-    // FREE tier: 10 requests per hour
+    const freeToken = generateTestToken({ userId: 1n, tier: 'FREE' });
 
     // Make 10 successful requests
     for (let i = 0; i < 10; i++) {
@@ -487,9 +520,230 @@ describe('Rate Limiting', () => {
       .send({ longUrl: 'https://example.com/extra' })
       .expect(429)
       .expect((res) => {
-        expect(res.body.error.code).toBe('RATE_LIMIT_EXCEEDED');
+        expect(res.body.error.code).toBe('rate_limit.exceeded');
         expect(res.headers).toHaveProperty('x-ratelimit-remaining', '0');
         expect(res.headers).toHaveProperty('x-ratelimit-reset');
+      });
+  });
+});
+```
+
+### Testing Rate Limit Reset
+
+```typescript
+it('should reset rate limit after window expires', async () => {
+  // Make requests to exhaust limit
+  // ... (exhaust limit)
+
+  // Wait for rate limit window to expire (or mock time)
+  // Then verify requests succeed again
+});
+```
+
+---
+
+## Testing Cache Scenarios
+
+### Pattern: Verify Cache Behavior
+
+```typescript
+describe('Cache Behavior', () => {
+  it('should cache link resolution for performance', async () => {
+    const shortCode = 'test-cache';
+
+    // First request - should hit database
+    const start1 = Date.now();
+    await request(app.getHttpServer())
+      .get(`/${shortCode}`)
+      .expect(302);
+    const dbTime = Date.now() - start1;
+
+    // Second request - should hit cache (faster)
+    const start2 = Date.now();
+    await request(app.getHttpServer())
+      .get(`/${shortCode}`)
+      .expect(302);
+    const cacheTime = Date.now() - start2;
+
+    // Cache should be significantly faster
+    expect(cacheTime).toBeLessThan(dbTime);
+    expect(cacheTime).toBeLessThan(10); // <10ms for cached response
+  });
+
+  it('should invalidate cache after link update', async () => {
+    // Create link
+    const createRes = await request(app.getHttpServer())
+      .post('/api/v1/links')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ longUrl: 'https://example.com/original' })
+      .expect(201);
+
+    const { id, shortCode } = createRes.body;
+
+    // Warm cache
+    await request(app.getHttpServer()).get(`/${shortCode}`).expect(302);
+
+    // Update link
+    await request(app.getHttpServer())
+      .put(`/api/v1/links/${id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ longUrl: 'https://example.com/updated' })
+      .expect(200);
+
+    // Cache should be invalidated - next request should get updated URL
+    await request(app.getHttpServer())
+      .get(`/${shortCode}`)
+      .expect(302)
+      .expect('Location', 'https://example.com/updated');
+  });
+});
+```
+
+---
+
+## Testing Token Expiration and Refresh Flows
+
+### Pattern: Test Token Lifecycle
+
+```typescript
+describe('Token Expiration and Refresh', () => {
+  it('should reject expired access token', async () => {
+    // Create an expired token (mock JWT service or use short TTL)
+    const expiredToken = generateExpiredToken({ userId: 1n, tier: 'FREE' });
+
+    await request(app.getHttpServer())
+      .get('/api/v1/links')
+      .set('Authorization', `Bearer ${expiredToken}`)
+      .expect(401)
+      .expect((res) => {
+        expect(res.body.error.code).toBe('auth.token_expired');
+      });
+  });
+
+  it('should refresh access token successfully', async () => {
+    // Register and get refresh token
+    const registerRes = await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({
+        email: `refresh-${Date.now()}@example.com`,
+        password: 'SecurePass123!',
+        name: 'Test User'
+      })
+      .expect(201);
+
+    const { refreshToken } = registerRes.body.data;
+
+    // Refresh access token
+    const refreshRes = await request(app.getHttpServer())
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken })
+      .expect(200);
+
+    expect(refreshRes.body.data).toHaveProperty('accessToken');
+    expect(refreshRes.body.data).toHaveProperty('refreshToken');
+    // New refresh token should be different
+    expect(refreshRes.body.data.refreshToken).not.toBe(refreshToken);
+  });
+
+  it('should detect refresh token reuse and revoke all sessions', async () => {
+    // Register and get refresh token
+    const registerRes = await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({
+        email: `reuse-${Date.now()}@example.com`,
+        password: 'SecurePass123!',
+        name: 'Test User'
+      })
+      .expect(201);
+
+    const { refreshToken } = registerRes.body.data;
+
+    // First refresh (should succeed)
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken })
+      .expect(200);
+
+    // Reuse old refresh token (should detect reuse)
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken })
+      .expect(403)
+      .expect((res) => {
+        expect(res.body.error.code).toBe('auth.insufficient_permissions');
+        // All sessions should be revoked
+      });
+
+    // New refresh token should also be invalid
+    const refreshRes = await request(app.getHttpServer())
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken: registerRes.body.data.refreshToken })
+      .expect(401);
+  });
+});
+```
+
+---
+
+## Testing Edge Cases
+
+### Pattern: Test Boundary Conditions
+
+```typescript
+describe('Edge Cases', () => {
+  it('should handle expired links', async () => {
+    // Create link with expiration in the past
+    const createRes = await request(app.getHttpServer())
+      .post('/api/v1/links')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        longUrl: 'https://example.com',
+        expiresAt: '2020-01-01T00:00:00Z' // Past date
+      })
+      .expect(201);
+
+    const { shortCode } = createRes.body;
+
+    // Accessing expired link should return 410
+    await request(app.getHttpServer())
+      .get(`/${shortCode}`)
+      .expect(410)
+      .expect((res) => {
+        expect(res.body.error.code).toBe('business.link_expired');
+      });
+  });
+
+  it('should handle disabled links', async () => {
+    // Create and disable link
+    const createRes = await request(app.getHttpServer())
+      .post('/api/v1/links')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ longUrl: 'https://example.com' })
+      .expect(201);
+
+    const { id, shortCode } = createRes.body;
+
+    await request(app.getHttpServer())
+      .put(`/api/v1/links/${id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ status: 'DISABLED' })
+      .expect(200);
+
+    // Disabled link should return 410
+    await request(app.getHttpServer())
+      .get(`/${shortCode}`)
+      .expect(410)
+      .expect((res) => {
+        expect(res.body.error.code).toBe('business.link_disabled');
+      });
+  });
+
+  it('should handle non-existent links', async () => {
+    await request(app.getHttpServer())
+      .get('/nonexistent-code-12345')
+      .expect(404)
+      .expect((res) => {
+        expect(res.body.error.code).toBe('resource.link_not_found');
       });
   });
 });
