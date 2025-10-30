@@ -673,8 +673,8 @@ describe("LinksService", () => {
 
 			const result = await service.findOne(BigInt("12345"), BigInt("67890"));
 
-			expect(result.title).toBeNull();
-			expect(result.description).toBeNull();
+			expect(result.title).toBeUndefined();
+			expect(result.description).toBeUndefined();
 			expect(result.expiresAt).toBeUndefined();
 		});
 

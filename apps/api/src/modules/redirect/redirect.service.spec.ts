@@ -45,6 +45,7 @@ describe("RedirectService", () => {
 			cacheHit: jest.fn(),
 			cacheMiss: jest.fn(),
 			redirectLatency: jest.fn(),
+			errorOccurred: jest.fn(),
 		};
 
 		const module: TestingModule = await Test.createTestingModule({
@@ -485,7 +486,6 @@ describe("RedirectService", () => {
 		});
 
 		it("should not throw error on database failure (fire-and-forget)", async () => {
-			const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
 			const dbError = new Error("Database error");
 			prisma.link.update.mockRejectedValue(dbError);
 
@@ -493,12 +493,10 @@ describe("RedirectService", () => {
 				service.trackClick(BigInt("12345"), clickMetadata),
 			).resolves.not.toThrow();
 
-			expect(consoleErrorSpy).toHaveBeenCalledWith(
-				"Failed to track click:",
-				dbError,
+			expect(metrics.errorOccurred).toHaveBeenCalledWith(
+				"click_tracking_failed",
+				"/redirect",
 			);
-
-			consoleErrorSpy.mockRestore();
 		});
 
 		it("should handle minimal metadata", async () => {
@@ -512,62 +510,27 @@ describe("RedirectService", () => {
 		});
 
 		it("should handle all metadata fields", async () => {
-			const consoleLogSpy = jest.spyOn(console, "log").mockImplementation();
 			prisma.link.update.mockResolvedValue(mockLink as any);
 
 			await service.trackClick(BigInt("12345"), clickMetadata);
 
-			expect(consoleLogSpy).toHaveBeenCalledWith("Click tracked:", {
-				linkId: "12345",
-				ipAddress: "192.168.1.1",
-				userAgent: "Mozilla/5.0",
-				referer: "https://google.com",
+			expect(prisma.link.update).toHaveBeenCalledWith({
+				where: { id: BigInt("12345") },
+				data: {
+					clickCount: { increment: 1 },
+				},
 			});
-
-			consoleLogSpy.mockRestore();
-		});
-
-		it("should log click event", async () => {
-			const consoleLogSpy = jest.spyOn(console, "log").mockImplementation();
-			prisma.link.update.mockResolvedValue(mockLink as any);
-
-			await service.trackClick(BigInt("12345"), clickMetadata);
-
-			expect(consoleLogSpy).toHaveBeenCalledWith(
-				"Click tracked:",
-				expect.objectContaining({
-					linkId: "12345",
-					ipAddress: "192.168.1.1",
-				}),
-			);
-
-			consoleLogSpy.mockRestore();
-		});
-
-		it("should convert BigInt linkId to string for logging", async () => {
-			const consoleLogSpy = jest.spyOn(console, "log").mockImplementation();
-			prisma.link.update.mockResolvedValue(mockLink as any);
-
-			await service.trackClick(BigInt("9007199254740991"), clickMetadata);
-
-			expect(consoleLogSpy).toHaveBeenCalledWith(
-				"Click tracked:",
-				expect.objectContaining({
-					linkId: "9007199254740991",
-				}),
-			);
-
-			consoleLogSpy.mockRestore();
 		});
 
 		it("should handle update errors gracefully", async () => {
-			const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
 			prisma.link.update.mockRejectedValue(new Error("Record not found"));
 
 			await service.trackClick(BigInt("99999"), clickMetadata);
 
-			expect(consoleErrorSpy).toHaveBeenCalled();
-			consoleErrorSpy.mockRestore();
+			expect(metrics.errorOccurred).toHaveBeenCalledWith(
+				"click_tracking_failed",
+				"/redirect",
+			);
 		});
 
 		it("should not block on database operations", async () => {
